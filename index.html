@@ -165,6 +165,17 @@
             </span>
             <span class="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded font-semibold">AUTO</span>
           </button>
+          <button id="nav-daylist" onclick="navigateTo('daylist')" class="nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white transition">
+            <span class="flex items-center gap-4">
+              <span class="text-base">🌅</span>
+              Daylist
+            </span>
+            <span id="sidebar-daylist-badge" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-semibold">LIVE</span>
+          </button>
+          <button id="nav-discover" onclick="navigateTo('discover')" class="nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white transition">
+            <span class="text-base">🧭</span>
+            Discover Weekly
+          </button>
           <button id="nav-blend" onclick="navigateTo('blend')" class="nav-btn flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white transition">
             <svg class="w-5 h-5 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6" fill-opacity="0.75"/><circle cx="15" cy="12" r="6" fill-opacity="0.75"/></svg>
             Blend
@@ -315,8 +326,8 @@
         <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10 shadow-lg">
           <div id="youtube-iframe-target" class="w-full h-full"></div>
           <div id="audio-focus-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-[#1DB954]/30 via-[#181818] to-black flex flex-col items-center justify-center p-3 text-center">
-            <span class="text-3xl mb-1" id="focus-mode-emoji">💜</span>
-            <span class="text-[11px] font-extrabold text-white truncate max-w-full" id="focus-mode-title">Dynamite</span>
+            <span class="text-3xl mb-1" id="focus-mode-emoji">📻</span>
+            <span class="text-[11px] font-extrabold text-white truncate max-w-full" id="focus-mode-title">Everytime (CHEN & Punch)</span>
             <span class="text-[10px] text-[#1DB954] font-semibold">Audio-Focus Mode Active</span>
           </div>
           <div id="mp3-visual-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-900 to-black flex flex-col items-center justify-center p-3 text-center">
@@ -383,9 +394,9 @@
       <span class="text-sm">💾</span>
       Offline
     </button>
-    <button onclick="navigateTo('aidj')" class="flex flex-col items-center gap-0.5 hover:text-white">
-      <span class="text-sm">🎙️</span>
-      AI DJ
+    <button onclick="navigateTo('daylist')" class="flex flex-col items-center gap-0.5 hover:text-white">
+      <span class="text-sm">🌅</span>
+      Daylist
     </button>
   </div>
 
@@ -393,16 +404,16 @@
   <footer class="h-20 md:h-24 bg-black px-3 md:px-4 flex items-center justify-between gap-2 md:gap-4 border-t border-white/10 z-40">
     <!-- Left: Current Track Metadata -->
     <div class="flex items-center gap-3 w-1/3 min-w-0">
-      <div id="player-cover" class="w-12 h-12 md:w-14 md:h-14 rounded-lg flex-shrink-0 bg-gradient-to-br from-purple-600 to-indigo-900 flex items-center justify-center text-2xl shadow-lg relative overflow-hidden">
+      <div id="player-cover" class="w-12 h-12 md:w-14 md:h-14 rounded-lg flex-shrink-0 bg-gradient-to-br from-indigo-600 to-violet-900 flex items-center justify-center text-2xl shadow-lg relative overflow-hidden">
         <img id="player-cover-img" src="" alt="" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden')" />
-        <span id="player-cover-emoji">💜</span>
+        <span id="player-cover-emoji">📻</span>
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
-          <h4 id="player-title" class="text-xs md:text-sm font-bold text-white truncate hover:underline cursor-pointer" onclick="navigateTo('artist', getCurrentTrack().artistKey || 'BTS')">Dynamite</h4>
+          <h4 id="player-title" class="text-xs md:text-sm font-bold text-white truncate hover:underline cursor-pointer" onclick="navigateTo('artist', getCurrentTrack().artistKey || 'YTRADIO')">Everytime (CHEN & Punch)</h4>
           <span id="player-format-badge" class="hidden sm:inline-block text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-red-500/20 text-red-300">ONLINE YT</span>
         </div>
-        <p id="player-artist" class="text-[11px] md:text-xs text-[#b3b3b3] truncate hover:underline cursor-pointer" onclick="navigateTo('artist', getCurrentTrack().artistKey || 'BTS')">BTS • BE / Proof</p>
+        <p id="player-artist" class="text-[11px] md:text-xs text-[#b3b3b3] truncate hover:underline cursor-pointer" onclick="navigateTo('artist', getCurrentTrack().artistKey || 'YTRADIO')">CHEN & Punch • Everytime Radio Mix (RDVj-JE5IbdCw)</p>
         <p id="player-device-indicator" class="text-[10px] text-[#1DB954] font-semibold truncate hidden sm:flex items-center gap-1 mt-0.5">
           <span>💻</span> Playing on This Web Browser
         </p>
@@ -451,7 +462,7 @@
             style="background: linear-gradient(to right, #1DB954 0%, #4d4d4d 0%); border-radius: 999px;"
           />
         </div>
-        <span id="time-total" class="text-[11px] text-[#b3b3b3] w-9 font-variant-numeric tabular-nums">3:43</span>
+        <span id="time-total" class="text-[11px] text-[#b3b3b3] w-9 font-variant-numeric tabular-nums">3:31</span>
       </div>
     </div>
 
@@ -711,10 +722,21 @@
 
     /*************************************************************************
      * 2. DISCOGRAPHY CATALOG: BTS, BACKSTREET BOYS, NSYNC, BOYZONE,
-     *    YUMI (P-POP), MICHAEL SAGER & YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw)
-     *    (BGYO COMPLETELY REMOVED)
+     *    YUMI (P-POP), MICHAEL SAGER, YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw),
+     *    AND CURATED STUDIO COLLECTIONS FOR REQUESTED YOUTUBE VIDEO IDS.
+     *    (BGYO IS COMPLETELY REMOVED ACROSS ALL DATA AND FILTERS.)
      *************************************************************************/
     const ARTISTS = {
+      YTRADIO: {
+        key: 'YTRADIO',
+        name: 'YT Radio: Everytime Mix',
+        verified: true,
+        monthlyListeners: 'Playlist RDVj-JE5IbdCw Radio',
+        bannerGradient: 'from-indigo-600 via-violet-950 to-[#121212]',
+        avatarEmoji: '📻',
+        avatarImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
+        bio: 'Curated studio collection seeded from YouTube mix RDVj-JE5IbdCw featuring CHEN & Punch — Everytime alongside your curated K-Drama OST, pop, and radio selections.'
+      },
       BTS: {
         key: 'BTS',
         name: 'BTS',
@@ -775,17 +797,492 @@
         avatarImg: 'https://i.ytimg.com/vi/xEeFrLSkMm8/hqdefault.jpg',
         bio: 'Michael Sager delivers heartfelt Pinoy pop/R&B romance tracks including Paano Ba Sasabihin (Paano Ko Sasabihin) and May Gusto Na \'Ko Sa\'yo.'
       },
-      YTRADIO: {
-        key: 'YTRADIO',
-        name: 'YT Radio: Everytime Mix',
+      CURATEDYT: {
+        key: 'CURATEDYT',
+        name: 'Curated YT Vault',
         verified: true,
-        monthlyListeners: 'Playlist RDVj-JE5IbdCw Radio',
-        bannerGradient: 'from-indigo-600 via-violet-950 to-[#121212]',
-        avatarEmoji: '📻',
-        avatarImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
-        bio: 'Curated studio collection seeded from YouTube mix RDVj-JE5IbdCw featuring CHEN & Punch — Everytime and OST radio favorites.'
+        monthlyListeners: '22 Deduplicated YouTube Selections',
+        bannerGradient: 'from-fuchsia-700 via-rose-950 to-[#121212]',
+        avatarEmoji: '🎬',
+        avatarImg: 'https://i.ytimg.com/vi/0A8NQfhzcsM/hqdefault.jpg',
+        bio: 'Structured studio vault organizing all requested YouTube video IDs cleanly into OST/Ballad and Pop/Anthem collections.'
       }
     };
+
+    const CURATED_VAULT_TRACKS = [
+      {
+        id: 'ytc-01-everytime',
+        source: 'youtube',
+        youtubeId: 'Vj-JE5IbdCw',
+        fallbackYtId: '0A8NQfhzcsM',
+        type: 'music',
+        artistKey: 'YTRADIO',
+        title: 'Everytime (Descendants of the Sun OST)',
+        artist: 'CHEN & Punch',
+        album: 'Everytime Radio Mix (RDVj-JE5IbdCw)',
+        collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)',
+        genre: 'K-Drama OST Pop',
+        duration: 211,
+        coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
+        coverEmoji: '📻',
+        gradient: 'from-indigo-600 via-violet-900 to-black',
+        djIntro: "Starting on your Everytime radio mix with CHEN and Punch — Everytime."
+      },
+      {
+        id: 'ytc-02-0A8NQfhzcsM',
+        source: 'youtube',
+        youtubeId: '0A8NQfhzcsM',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Daleng Dale (Official Music Video)',
+        artist: 'GAT',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'P-Pop / Dance Pop',
+        duration: 204,
+        coverImg: 'https://i.ytimg.com/vi/0A8NQfhzcsM/hqdefault.jpg',
+        coverEmoji: '🎬',
+        gradient: 'from-rose-600 via-fuchsia-900 to-black',
+        djIntro: "Up next from your curated YouTube collection: Daleng Dale."
+      },
+      {
+        id: 'ytc-03-CuklIb9d3fI',
+        source: 'youtube',
+        youtubeId: 'CuklIb9d3fI',
+        fallbackYtId: 'gdZLi9oWNZg',
+        type: 'music',
+        artistKey: 'BTS',
+        title: 'Permission to Dance (Official MV)',
+        artist: 'BTS',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'K-Pop Pop',
+        duration: 215,
+        coverImg: 'https://i.ytimg.com/vi/CuklIb9d3fI/hqdefault.jpg',
+        coverEmoji: '🕺',
+        gradient: 'from-orange-500 via-amber-700 to-stone-900',
+        djIntro: "BTS bringing upbeat rhythm with Permission to Dance."
+      },
+      {
+        id: 'ytc-04-f0EoRGFcMc4',
+        source: 'youtube',
+        youtubeId: 'f0EoRGFcMc4',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Curated OST & Ballad Selection #04 (f0EoRGFcMc4)',
+        artist: 'Curated OST Vault',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'Vocal Ballad',
+        duration: 224,
+        coverImg: 'https://i.ytimg.com/vi/f0EoRGFcMc4/hqdefault.jpg',
+        coverEmoji: '🎼',
+        gradient: 'from-sky-700 via-indigo-950 to-black',
+        djIntro: "Playing track 04 from your Curated OST and Vocal Ballads collection."
+      },
+      {
+        id: 'ytc-05-W0cs6ciCt_k',
+        source: 'youtube',
+        youtubeId: 'W0cs6ciCt_k',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Beautiful (Guardian / Goblin OST)',
+        artist: 'Crush',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'K-Drama OST Ballad',
+        duration: 228,
+        coverImg: 'https://i.ytimg.com/vi/W0cs6ciCt_k/hqdefault.jpg',
+        coverEmoji: '🎹',
+        gradient: 'from-violet-600 via-purple-950 to-black',
+        djIntro: "Crush with Beautiful from the Curated OST and Vocal Ballads collection."
+      },
+      {
+        id: 'ytc-06-c_nkE-wWcmI',
+        source: 'youtube',
+        youtubeId: 'c_nkE-wWcmI',
+        fallbackYtId: 'zRsN2LboBn0',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Still (You\'re Beautiful OST)',
+        artist: 'A.N.Jell / Lee Hong Gi',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'Drama OST Pop',
+        duration: 218,
+        coverImg: 'https://i.ytimg.com/vi/c_nkE-wWcmI/hqdefault.jpg',
+        coverEmoji: '🎙️',
+        gradient: 'from-blue-600 via-slate-900 to-black',
+        djIntro: "Here is Still from the You're Beautiful OST collection."
+      },
+      {
+        id: 'ytc-07-gdZLi9oWNZg',
+        source: 'youtube',
+        youtubeId: 'gdZLi9oWNZg',
+        fallbackYtId: 'WMweEpGlu_U',
+        type: 'music',
+        artistKey: 'BTS',
+        title: 'Dynamite (Official MV)',
+        artist: 'BTS',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'K-Pop Disco',
+        duration: 223,
+        coverImg: 'https://i.ytimg.com/vi/gdZLi9oWNZg/hqdefault.jpg',
+        coverEmoji: '🧨',
+        gradient: 'from-pink-500 via-purple-700 to-indigo-900',
+        djIntro: "BTS with Dynamite in your curated pop collection."
+      },
+      {
+        id: 'ytc-08-WMweEpGlu_U',
+        source: 'youtube',
+        youtubeId: 'WMweEpGlu_U',
+        fallbackYtId: 'gdZLi9oWNZg',
+        type: 'music',
+        artistKey: 'BTS',
+        title: 'Butter (Official MV — Deduplicated)',
+        artist: 'BTS',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'K-Pop Dance',
+        duration: 182,
+        coverImg: 'https://i.ytimg.com/vi/WMweEpGlu_U/hqdefault.jpg',
+        coverEmoji: '🧈',
+        gradient: 'from-yellow-400 via-amber-600 to-neutral-900',
+        djIntro: "BTS with Butter, cleanly deduplicated in your studio playlist."
+      },
+      {
+        id: 'ytc-09-zRsN2LboBn0',
+        source: 'youtube',
+        youtubeId: 'zRsN2LboBn0',
+        fallbackYtId: 'nGx3s06J9Mo',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Promise (You\'re Beautiful OST)',
+        artist: 'Lee Hong Gi feat. Jung Yonghwa',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'K-Drama OST',
+        duration: 222,
+        coverImg: 'https://i.ytimg.com/vi/zRsN2LboBn0/hqdefault.jpg',
+        coverEmoji: '🎶',
+        gradient: 'from-indigo-600 via-blue-950 to-black',
+        djIntro: "Promise by Lee Hong Gi featuring Jung Yonghwa."
+      },
+      {
+        id: 'ytc-10-nGx3s06J9Mo',
+        source: 'youtube',
+        youtubeId: 'nGx3s06J9Mo',
+        fallbackYtId: 'zRsN2LboBn0',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Still (As Ever) — You\'re Beautiful OST',
+        artist: 'Lee Hong Gi',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'Drama OST Ballad',
+        duration: 219,
+        coverImg: 'https://i.ytimg.com/vi/nGx3s06J9Mo/hqdefault.jpg',
+        coverEmoji: '💫',
+        gradient: 'from-cyan-700 via-indigo-950 to-black',
+        djIntro: "Still (As Ever) from your curated vocal ballad playlist."
+      },
+      {
+        id: 'ytc-11-pcKR0LPwoYs',
+        source: 'youtube',
+        youtubeId: 'pcKR0LPwoYs',
+        fallbackYtId: 'W0cs6ciCt_k',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Stay With Me (Guardian / Goblin OST)',
+        artist: 'CHANYEOL & PUNCH',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'K-Drama OST',
+        duration: 232,
+        coverImg: 'https://i.ytimg.com/vi/pcKR0LPwoYs/hqdefault.jpg',
+        coverEmoji: '🌙',
+        gradient: 'from-purple-700 via-slate-900 to-black',
+        djIntro: "CHANYEOL and PUNCH with Stay With Me."
+      },
+      {
+        id: 'ytc-12-CevxZvSJLk8',
+        source: 'youtube',
+        youtubeId: 'CevxZvSJLk8',
+        fallbackYtId: 'kJQP7kiw5Fk',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Roar (Official)',
+        artist: 'Katy Perry',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'Pop Anthem',
+        duration: 229,
+        coverImg: 'https://i.ytimg.com/vi/CevxZvSJLk8/hqdefault.jpg',
+        coverEmoji: '🦁',
+        gradient: 'from-amber-500 via-orange-800 to-black',
+        djIntro: "Katy Perry with Roar in your curated pop mix."
+      },
+      {
+        id: 'ytc-13-6GC8JF2FOgA',
+        source: 'youtube',
+        youtubeId: '6GC8JF2FOgA',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Say Yes (Moon Lovers: Scarlet Heart Ryeo OST)',
+        artist: 'Loco & Punch',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'K-Drama OST',
+        duration: 207,
+        coverImg: 'https://i.ytimg.com/vi/6GC8JF2FOgA/hqdefault.jpg',
+        coverEmoji: '🎧',
+        gradient: 'from-rose-600 via-purple-950 to-black',
+        djIntro: "Loco and Punch with Say Yes."
+      },
+      {
+        id: 'ytc-14-FfzfdBVc3s0',
+        source: 'youtube',
+        youtubeId: 'FfzfdBVc3s0',
+        fallbackYtId: 'zRsN2LboBn0',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Coming Down from Heaven (You\'re Beautiful OST)',
+        artist: 'Oh Wonbin & Miss $',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'Drama OST Pop',
+        duration: 223,
+        coverImg: 'https://i.ytimg.com/vi/FfzfdBVc3s0/hqdefault.jpg',
+        coverEmoji: '☁️',
+        gradient: 'from-sky-600 via-blue-900 to-black',
+        djIntro: "Oh Wonbin and Miss $ with Coming Down from Heaven."
+      },
+      {
+        id: 'ytc-15-XsX3ATc3FbA',
+        source: 'youtube',
+        youtubeId: 'XsX3ATc3FbA',
+        fallbackYtId: 'gdZLi9oWNZg',
+        type: 'music',
+        artistKey: 'BTS',
+        title: 'Boy With Luv (feat. Halsey)',
+        artist: 'BTS, Halsey',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'K-Pop Funk',
+        duration: 252,
+        coverImg: 'https://i.ytimg.com/vi/XsX3ATc3FbA/hqdefault.jpg',
+        coverEmoji: '🌸',
+        gradient: 'from-pink-400 via-rose-600 to-purple-900',
+        djIntro: "BTS and Halsey with Boy With Luv."
+      },
+      {
+        id: 'ytc-16-srH63CP-7ZA',
+        source: 'youtube',
+        youtubeId: 'srH63CP-7ZA',
+        fallbackYtId: 'P_P38C9_pZg',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'STAY (Official M/V)',
+        artist: 'CHA EUN-WOO',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'K-Pop / Ballad',
+        duration: 214,
+        coverImg: 'https://i.ytimg.com/vi/srH63CP-7ZA/hqdefault.jpg',
+        coverEmoji: '💙',
+        gradient: 'from-blue-600 via-indigo-950 to-black',
+        djIntro: "CHA EUN-WOO with STAY."
+      },
+      {
+        id: 'ytc-17-elHxX3Qj27w',
+        source: 'youtube',
+        youtubeId: 'elHxX3Qj27w',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Talk Love / Say It! (Descendants of the Sun OST)',
+        artist: 'K.Will',
+        album: 'Everytime Radio Mix (RDVj-JE5IbdCw)',
+        collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)',
+        genre: 'K-Drama OST',
+        duration: 208,
+        coverImg: 'https://i.ytimg.com/vi/elHxX3Qj27w/hqdefault.jpg',
+        coverEmoji: '📻',
+        gradient: 'from-indigo-700 via-violet-950 to-black',
+        djIntro: "K.Will with Talk Love from the Descendants of the Sun radio mix."
+      },
+      {
+        id: 'ytc-18-aBNyHAasnSM',
+        source: 'youtube',
+        youtubeId: 'aBNyHAasnSM',
+        fallbackYtId: 'Vj-JE5IbdCw',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Curated Vault Selection #18 (aBNyHAasnSM)',
+        artist: 'Curated YT Vault',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'Curated Studio',
+        duration: 200,
+        coverImg: 'https://i.ytimg.com/vi/aBNyHAasnSM/hqdefault.jpg',
+        coverEmoji: '✨',
+        gradient: 'from-teal-600 via-slate-900 to-black',
+        djIntro: "Playing selection 18 from your Curated YT Vault."
+      },
+      {
+        id: 'ytc-19-kJQP7kiw5Fk',
+        source: 'youtube',
+        youtubeId: 'kJQP7kiw5Fk',
+        fallbackYtId: 'CevxZvSJLk8',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Despacito (feat. Daddy Yankee)',
+        artist: 'Luis Fonsi, Daddy Yankee',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'Latin Pop',
+        duration: 229,
+        coverImg: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg',
+        coverEmoji: '🌴',
+        gradient: 'from-emerald-600 via-teal-900 to-black',
+        djIntro: "Luis Fonsi and Daddy Yankee with Despacito."
+      },
+      {
+        id: 'ytc-20-ekr2nIex040',
+        source: 'youtube',
+        youtubeId: 'ekr2nIex040',
+        fallbackYtId: 'gdZLi9oWNZg',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'APT.',
+        artist: 'ROSÉ & Bruno Mars',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'Pop / K-Pop Crossover',
+        duration: 170,
+        coverImg: 'https://i.ytimg.com/vi/ekr2nIex040/hqdefault.jpg',
+        coverEmoji: '🎉',
+        gradient: 'from-rose-500 via-pink-800 to-black',
+        djIntro: "ROSÉ and Bruno Mars with APT. in your curated pop collection."
+      },
+      {
+        id: 'ytc-21-fWNaR-rxAic',
+        source: 'youtube',
+        youtubeId: 'fWNaR-rxAic',
+        fallbackYtId: 'CevxZvSJLk8',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Call Me Maybe',
+        artist: 'Carly Rae Jepsen',
+        album: 'Curated Pop & MV Studio Collection',
+        collectionTag: 'Curated Pop & MV Studio Collection',
+        genre: 'Pop Anthem',
+        duration: 199,
+        coverImg: 'https://i.ytimg.com/vi/fWNaR-rxAic/hqdefault.jpg',
+        coverEmoji: '📞',
+        gradient: 'from-sky-500 via-blue-800 to-black',
+        djIntro: "Carly Rae Jepsen with Call Me Maybe."
+      },
+      {
+        id: 'ytc-22--5q5mZbe3V8',
+        source: 'youtube',
+        youtubeId: '-5q5mZbe3V8',
+        fallbackYtId: 'gdZLi9oWNZg',
+        type: 'music',
+        artistKey: 'BTS',
+        title: 'Life Goes On (Official MV)',
+        artist: 'BTS',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'Alternative Hip-Hop',
+        duration: 230,
+        coverImg: 'https://i.ytimg.com/vi/-5q5mZbe3V8/hqdefault.jpg',
+        coverEmoji: '🌿',
+        gradient: 'from-teal-600 via-slate-800 to-neutral-950',
+        djIntro: "BTS with Life Goes On."
+      },
+      {
+        id: 'ytc-23-P_P38C9_pZg',
+        source: 'youtube',
+        youtubeId: 'P_P38C9_pZg',
+        fallbackYtId: 'srH63CP-7ZA',
+        type: 'music',
+        artistKey: 'CURATEDYT',
+        title: 'Don\'t Cry, My Love (Under the Oak Tree OST)',
+        artist: 'CHA EUN-WOO',
+        album: 'Curated OST & Vocal Ballads',
+        collectionTag: 'Curated OST & Vocal Ballads',
+        genre: 'OST Ballad',
+        duration: 245,
+        coverImg: 'https://i.ytimg.com/vi/P_P38C9_pZg/hqdefault.jpg',
+        coverEmoji: '🕯️',
+        gradient: 'from-amber-700 via-stone-900 to-black',
+        djIntro: "CHA EUN-WOO with Don't Cry, My Love."
+      }
+    ];
+
+    const CORE_DISCOGRAPHY_TRACKS = [
+      // YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw) & COMPANION OST RADIO TRACKS
+      { id: 'ytmix-always', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'Always (OST Radio Selection)', artist: 'Yoon Mi Rae', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 206, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '💫', gradient: 'from-blue-600 via-indigo-950 to-black', djIntro: "Continuing the OST radio vibe with Yoon Mi Rae — Always." },
+      { id: 'ytmix-thislove', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'This Love (OST Radio Selection)', artist: 'Davichi', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 228, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '🤍', gradient: 'from-violet-600 via-purple-950 to-black', djIntro: "Davichi's This Love keeps the Everytime radio mix going." },
+      { id: 'ytmix-youaremyeverything', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'You Are My Everything (OST Radio Selection)', artist: 'Gummy', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 240, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '🌙', gradient: 'from-sky-600 via-indigo-950 to-black', djIntro: "Gummy with You Are My Everything in the radio rotation." },
+      { id: 'ytmix-onceagain', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'Once Again (OST Radio Selection)', artist: 'Mad Clown, Kim Na Young', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', collectionTag: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'OST Hip-Hop Ballad', duration: 235, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '🎧', gradient: 'from-purple-600 via-slate-900 to-black', djIntro: "Mad Clown and Kim Na Young on Once Again." },
+
+      // BTS CATALOG
+      { id: 'bts-ptd', source: 'youtube', youtubeId: 'CuklIb9d3fI', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Permission to Dance', artist: 'BTS', album: 'Butter / PTD Single', collectionTag: 'BTS Discography', genre: 'K-Pop Pop', duration: 215, coverEmoji: '🕺', gradient: 'from-orange-500 via-amber-700 to-stone-900', djIntro: "No need to talk the talk, just walk the walk—BTS with Permission to Dance." },
+      { id: 'bts-yettocome', source: 'youtube', youtubeId: 'kXpOEzNZ8hQ', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Yet To Come (The Most Beautiful Moment)', artist: 'BTS', album: 'Proof', collectionTag: 'BTS Discography', genre: 'K-Pop Ballad', duration: 239, coverEmoji: '🏜️', gradient: 'from-amber-600 via-stone-800 to-black', djIntro: "Celebrating a decade of BTS—their best moment is still Yet To Come." },
+      { id: 'bts-springday', source: 'youtube', youtubeId: 'xEeFrLSkMm8', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Spring Day', artist: 'BTS', album: 'You Never Walk Alone', collectionTag: 'BTS Discography', genre: 'K-Pop Alternative', duration: 328, coverEmoji: '❄️', gradient: 'from-sky-500 via-blue-800 to-slate-950', djIntro: "Here is BTS's emotional classic, Spring Day." },
+      { id: 'bts-fakelove', source: 'youtube', youtubeId: '7C2z4GqqS5E', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'FAKE LOVE', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', collectionTag: 'BTS Discography', genre: 'Emo Hip-Hop', duration: 318, coverEmoji: '🖤', gradient: 'from-zinc-700 via-neutral-900 to-black', djIntro: "Turning up the drama and intensity with BTS — FAKE LOVE." },
+      { id: 'bts-idol', source: 'youtube', youtubeId: 'pBuZEGYXA6E', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'IDOL', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', collectionTag: 'BTS Discography', genre: 'K-Pop Festival', duration: 231, coverEmoji: '🐯', gradient: 'from-fuchsia-600 via-amber-600 to-indigo-950', djIntro: "High-voltage energy on BTS's IDOL." },
+      { id: 'bts-dna', source: 'youtube', youtubeId: 'MBdVXkSdhwU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'DNA', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', collectionTag: 'BTS Discography', genre: 'EDM Pop', duration: 255, coverEmoji: '🧬', gradient: 'from-cyan-500 via-purple-700 to-slate-950', djIntro: "BTS with DNA." },
+      { id: 'bts-bst', source: 'youtube', youtubeId: 'hmE9f-TEutc', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Blood Sweat & Tears', artist: 'BTS', album: 'WINGS', collectionTag: 'BTS Discography', genre: 'Moombahton Trap', duration: 363, coverEmoji: '🍷', gradient: 'from-emerald-700 via-purple-900 to-black', djIntro: "Stepping into the WINGS era with BTS's Blood Sweat & Tears." },
+      { id: 'bts-micdrop', source: 'youtube', youtubeId: 'kTlv5_Bs8aw', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'MIC Drop (Steve Aoki Remix)', artist: 'BTS, Steve Aoki', album: 'Love Yourself 結 \'Answer\'', collectionTag: 'BTS Discography', genre: 'Hip-Hop Trap', duration: 274, coverEmoji: '🎤', gradient: 'from-red-600 via-zinc-900 to-black', djIntro: "BTS and Steve Aoki on MIC Drop!" },
+      { id: 'bts-runbts', source: 'youtube', youtubeId: 'aqW4xBY0MXU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Run BTS', artist: 'BTS', album: 'Proof', collectionTag: 'BTS Discography', genre: 'K-Pop Rock/Hip-Hop', duration: 205, coverEmoji: '🏃', gradient: 'from-red-700 via-neutral-900 to-black', djIntro: "Here is Run BTS from the Proof anthology!" },
+      { id: 'bts-blackswan', source: 'youtube', youtubeId: '0lapF4DQPKQ', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Black Swan', artist: 'BTS', album: 'Map of the Soul: 7', collectionTag: 'BTS Discography', genre: 'Orchestral Trap', duration: 217, coverEmoji: '🦢', gradient: 'from-slate-700 via-indigo-950 to-black', djIntro: "BTS's Black Swan." },
+      { id: 'bts-on', source: 'youtube', youtubeId: 'mPVDGOVjRQ0', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'ON', artist: 'BTS', album: 'Map of the Soul: 7', collectionTag: 'BTS Discography', genre: 'Marching Hip-Hop', duration: 306, coverEmoji: '🥁', gradient: 'from-blue-700 via-slate-900 to-black', djIntro: "Stadium drumlines incoming with BTS — ON." },
+      { id: 'bts-fire', source: 'youtube', youtubeId: 'ALj5MKjy2BU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'FIRE (불타오르네)', artist: 'BTS', album: 'WINGS / Young Forever', collectionTag: 'BTS Discography', genre: 'Electro Trap', duration: 294, coverEmoji: '🔥', gradient: 'from-orange-600 via-red-800 to-black', djIntro: "BTS's classic anthem FIRE." },
+      { id: 'bts-dope', source: 'youtube', youtubeId: 'BVwAVbKYYeM', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'DOPE (쩔어)', artist: 'BTS', album: 'The Most Beautiful Moment in Life', collectionTag: 'BTS Discography', genre: 'Electronic Hip-Hop', duration: 257, coverEmoji: '🎷', gradient: 'from-red-600 via-amber-800 to-black', djIntro: "Throwback energy with BTS — DOPE." },
+      { id: 'bts-saveme', source: 'youtube', youtubeId: 'GZjt_sA2eso', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Save ME', artist: 'BTS', album: 'Young Forever', collectionTag: 'BTS Discography', genre: 'Tropical House', duration: 216, coverEmoji: '☁️', gradient: 'from-cyan-700 via-slate-800 to-neutral-950', djIntro: "BTS's Save ME." },
+      { id: 'bts-ineedu', source: 'youtube', youtubeId: 'NMdTd9e-LEI', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'I NEED U', artist: 'BTS', album: 'The Most Beautiful Moment in Life Pt.1', collectionTag: 'BTS Discography', genre: 'Electro R&B', duration: 219, coverEmoji: '💔', gradient: 'from-rose-700 via-purple-950 to-black', djIntro: "BTS with I NEED U." },
+      { id: 'bts-euphoria', source: 'youtube', youtubeId: 'kX0vO4vlJuU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Euphoria (Jungkook Solo)', artist: 'BTS (Jungkook)', album: 'Love Yourself 結 \'Answer\'', collectionTag: 'BTS Discography', genre: 'Future Bass Pop', duration: 229, coverEmoji: '🌈', gradient: 'from-sky-400 via-indigo-700 to-slate-950', djIntro: "Euphoria by Jungkook of BTS." },
+      { id: 'bts-filter', source: 'youtube', youtubeId: 'dNUnnb8F-Cw', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Filter (Jimin Solo)', artist: 'BTS (Jimin)', album: 'Map of the Soul: 7', collectionTag: 'BTS Discography', genre: 'Latin Pop', duration: 180, coverEmoji: '🎭', gradient: 'from-rose-500 via-red-800 to-black', djIntro: "Jimin on Filter." },
+      { id: 'bts-telepathy', source: 'youtube', youtubeId: 'u6unJQownW4', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Telepathy', artist: 'BTS', album: 'BE', collectionTag: 'BTS Discography', genre: 'Funk Pop', duration: 202, coverEmoji: '📡', gradient: 'from-violet-600 via-indigo-800 to-slate-950', djIntro: "BTS with Telepathy." },
+      { id: 'bts-bluegrey', source: 'youtube', youtubeId: 'amnspvOH-EE', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'BTS', title: 'Blue & Grey', artist: 'BTS', album: 'BE', collectionTag: 'BTS Discography', genre: 'Acoustic Pop Ballad', duration: 255, coverEmoji: '🌧️', gradient: 'from-slate-500 via-blue-950 to-black', djIntro: "BTS with Blue & Grey." },
+
+      // BACKSTREET BOYS
+      { id: 'bsb-iwantitthatway', source: 'youtube', youtubeId: '4fndeDfaWCg', fallbackYtId: '6M6samPEMpM', type: 'music', artistKey: 'BSB', title: 'I Want It That Way', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', collectionTag: 'Boy Band Classics', genre: '90s Pop Classic', duration: 213, coverEmoji: '🎤', gradient: 'from-sky-500 via-blue-800 to-slate-950', djIntro: "An unmistakable pop classic—Backstreet Boys with I Want It That Way." },
+      { id: 'bsb-everybody', source: 'youtube', youtubeId: '6M6samPEMpM', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'Everybody (Backstreet\'s Back)', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', collectionTag: 'Boy Band Classics', genre: '90s Dance Pop', duration: 286, coverEmoji: '🕺', gradient: 'from-indigo-600 via-purple-900 to-black', djIntro: "Everybody rock your body—Backstreet's Back!" },
+      { id: 'bsb-shapeofmyheart', source: 'youtube', youtubeId: 'OT5msu-jgYM', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'Shape of My Heart', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', collectionTag: 'Boy Band Classics', genre: 'Pop Ballad', duration: 230, coverEmoji: '💙', gradient: 'from-blue-600 via-slate-800 to-black', djIntro: "Backstreet Boys with Shape of My Heart." },
+      { id: 'bsb-aslongasyouloveme', source: 'youtube', youtubeId: '0Gl2QnHNpkA', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'As Long As You Love Me', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', collectionTag: 'Boy Band Classics', genre: '90s Pop', duration: 214, coverEmoji: '🎶', gradient: 'from-cyan-600 via-blue-900 to-black', djIntro: "As Long As You Love Me by the Backstreet Boys." },
+
+      // NSYNC
+      { id: 'nsync-tearinupmyheart', source: 'youtube', youtubeId: 's-m2Y3077xQ', fallbackYtId: 'eo4u4hyh7RA', type: 'music', artistKey: 'NSYNC', title: 'Tearin\' Up My Heart', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', collectionTag: 'Boy Band Classics', genre: '90s Boy Band Pop', duration: 210, coverEmoji: '✨', gradient: 'from-cyan-500 via-teal-800 to-slate-950', djIntro: "NSYNC bringing pure pop nostalgia with Tearin' Up My Heart." },
+      { id: 'nsync-thisipromiseyou', source: 'youtube', youtubeId: 'G-1t0-3M7h0', fallbackYtId: 's-m2Y3077xQ', type: 'music', artistKey: 'NSYNC', title: 'This I Promise You', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', collectionTag: 'Boy Band Classics', genre: 'Pop Ballad', duration: 266, coverEmoji: '💫', gradient: 'from-teal-600 via-indigo-900 to-black', djIntro: "NSYNC with the ballad This I Promise You." },
+      { id: 'nsync-itsgonnabeme', source: 'youtube', youtubeId: 'eo4u4hyh7RA', fallbackYtId: 's-m2Y3077xQ', type: 'music', artistKey: 'NSYNC', title: 'It\'s Gonna Be Me', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', collectionTag: 'Boy Band Classics', genre: '2000s Pop Dance', duration: 192, coverEmoji: '🔥', gradient: 'from-blue-600 via-teal-900 to-black', djIntro: "It's Gonna Be Me from NSYNC!" },
+
+      // BOYZONE
+      { id: 'bz-nomatterwhat', source: 'youtube', youtubeId: '7e5M5t03W7Q', fallbackYtId: 'g3v4L7_g7-8', type: 'music', artistKey: 'BOYZONE', title: 'No Matter What', artist: 'Boyzone', album: 'Where We Belong & By Request', collectionTag: 'Boy Band Classics', genre: 'Pop Ballad', duration: 274, coverEmoji: '🍀', gradient: 'from-emerald-500 via-green-800 to-slate-950', djIntro: "Boyzone's timeless anthem, No Matter What." },
+      { id: 'bz-everydayiloveyou', source: 'youtube', youtubeId: 'g3v4L7_g7-8', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Every Day I Love You', artist: 'Boyzone', album: 'Where We Belong & By Request', collectionTag: 'Boy Band Classics', genre: 'Pop Ballad', duration: 213, coverEmoji: '💚', gradient: 'from-green-600 via-teal-900 to-black', djIntro: "Boyzone with Every Day I Love You." },
+      { id: 'bz-pictureofyou', source: 'youtube', youtubeId: '9W2j7K4mN1v', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Picture of You', artist: 'Boyzone', album: 'Where We Belong & By Request', collectionTag: 'Boy Band Classics', genre: '90s Britpop / Pop', duration: 208, coverEmoji: '📸', gradient: 'from-lime-600 via-emerald-900 to-black', djIntro: "Picture of You by Boyzone." },
+      { id: 'bz-words', source: 'youtube', youtubeId: 'fQ3d8_0T5kU', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Words', artist: 'Boyzone', album: 'Where We Belong & By Request', collectionTag: 'Boy Band Classics', genre: 'Acoustic Pop Ballad', duration: 244, coverEmoji: '🎼', gradient: 'from-emerald-700 via-slate-900 to-black', djIntro: "Boyzone singing Words." },
+
+      // YUMI (P-POP)
+      { id: 'yumi-thisisourtime', source: 'youtube', youtubeId: 'kXpOEzNZ8hQ', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'This Is Our Time', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', collectionTag: 'YUMI & Michael Sager', genre: 'P-Pop Anthem', duration: 218, coverEmoji: '🇵🇭', gradient: 'from-rose-500 via-fuchsia-800 to-slate-950', djIntro: "P-Pop spotlight on YUMI with This Is Our Time!" },
+      { id: 'yumi-ikawangdahilan', source: 'youtube', youtubeId: 'xEeFrLSkMm8', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'Ikaw Ang Dahilan', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', collectionTag: 'YUMI & Michael Sager', genre: 'OPM / P-Pop Ballad', duration: 242, coverEmoji: '💖', gradient: 'from-pink-600 via-rose-900 to-black', djIntro: "YUMI with Ikaw Ang Dahilan." },
+      { id: 'yumi-dinamatitinag', source: 'youtube', youtubeId: 'mPVDGOVjRQ0', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'Di Na Matitinag', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', collectionTag: 'YUMI & Michael Sager', genre: 'P-Pop Pop', duration: 205, coverEmoji: '⚡', gradient: 'from-fuchsia-600 via-purple-900 to-black', djIntro: "Unstoppable P-Pop energy from YUMI — Di Na Matitinag." },
+      { id: 'yumi-you', source: 'youtube', youtubeId: 'kX0vO4vlJuU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'You', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', collectionTag: 'YUMI & Michael Sager', genre: 'P-Pop R&B Pop', duration: 211, coverEmoji: '✨', gradient: 'from-rose-600 via-indigo-900 to-black', djIntro: "YUMI with You." },
+
+      // MICHAEL SAGER
+      { id: 'ms-paanokosasabihin', source: 'youtube', youtubeId: 'amnspvOH-EE', fallbackYtId: 'xEeFrLSkMm8', type: 'music', artistKey: 'MSAGER', title: 'Paano Ba Sasabihin (Paano Ko Sasabihin)', artist: 'Michael Sager', album: 'Michael Sager — OPM & Pop Singles', collectionTag: 'YUMI & Michael Sager', genre: 'OPM Pop Ballad', duration: 234, coverEmoji: '🎶', gradient: 'from-amber-500 via-orange-800 to-slate-950', djIntro: "Featuring Michael Sager with Paano Ba Sasabihin — Paano Ko Sasabihin." },
+      { id: 'ms-maygustonako', source: 'youtube', youtubeId: 'XsX3ATc3FbA', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'MSAGER', title: 'May Gusto Na \'Ko Sa\'yo (May Gusto Na Ako Sayo)', artist: 'Michael Sager', album: 'Michael Sager — OPM & Pop Singles', collectionTag: 'YUMI & Michael Sager', genre: 'Pinoy Pop Romance', duration: 204, coverEmoji: '💛', gradient: 'from-yellow-500 via-amber-800 to-black', djIntro: "Here is Michael Sager with May Gusto Na 'Ko Sa'yo!" }
+    ];
+
+    const DEFAULT_CATALOG = [...CURATED_VAULT_TRACKS, ...CORE_DISCOGRAPHY_TRACKS];
 
     const ALBUMS = [
       {
@@ -797,7 +1294,52 @@
         coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
         emoji: '📻',
         gradient: 'from-indigo-600 via-violet-900 to-black',
-        tracks: ['ytmix-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytmix-sayit']
+        tracks: ['ytc-01-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytc-17-elHxX3Qj27w']
+      },
+      {
+        id: 'alb-curated-ost-vault',
+        artistKey: 'CURATEDYT',
+        artist: 'Curated YT Vault',
+        title: 'Curated OST & Vocal Ballads',
+        year: 'Curated YT',
+        coverImg: 'https://i.ytimg.com/vi/W0cs6ciCt_k/hqdefault.jpg',
+        emoji: '🎼',
+        gradient: 'from-sky-600 via-indigo-950 to-black',
+        tracks: [
+          'ytc-04-f0EoRGFcMc4',
+          'ytc-05-W0cs6ciCt_k',
+          'ytc-06-c_nkE-wWcmI',
+          'ytc-09-zRsN2LboBn0',
+          'ytc-10-nGx3s06J9Mo',
+          'ytc-11-pcKR0LPwoYs',
+          'ytc-13-6GC8JF2FOgA',
+          'ytc-14-FfzfdBVc3s0',
+          'ytc-16-srH63CP-7ZA',
+          'ytc-22--5q5mZbe3V8',
+          'ytc-23-P_P38C9_pZg'
+        ]
+      },
+      {
+        id: 'alb-curated-pop-vault',
+        artistKey: 'CURATEDYT',
+        artist: 'Curated YT Vault',
+        title: 'Curated Pop & MV Studio Collection',
+        year: 'Curated YT',
+        coverImg: 'https://i.ytimg.com/vi/0A8NQfhzcsM/hqdefault.jpg',
+        emoji: '🎬',
+        gradient: 'from-rose-600 via-fuchsia-900 to-black',
+        tracks: [
+          'ytc-02-0A8NQfhzcsM',
+          'ytc-03-CuklIb9d3fI',
+          'ytc-07-gdZLi9oWNZg',
+          'ytc-08-WMweEpGlu_U',
+          'ytc-12-CevxZvSJLk8',
+          'ytc-15-XsX3ATc3FbA',
+          'ytc-18-aBNyHAasnSM',
+          'ytc-19-kJQP7kiw5Fk',
+          'ytc-20-ekr2nIex040',
+          'ytc-21-fWNaR-rxAic'
+        ]
       },
       {
         id: 'alb-bts-proof',
@@ -808,7 +1350,7 @@
         coverImg: 'https://i.ytimg.com/vi/kXpOEzNZ8hQ/hqdefault.jpg',
         emoji: '🛡️',
         gradient: 'from-zinc-700 via-neutral-900 to-black',
-        tracks: ['bts-yettocome', 'bts-runbts', 'bts-dynamite', 'bts-butter', 'bts-springday', 'bts-boywithluv']
+        tracks: ['bts-yettocome', 'bts-runbts', 'ytc-07-gdZLi9oWNZg', 'ytc-08-WMweEpGlu_U', 'bts-springday', 'ytc-15-XsX3ATc3FbA']
       },
       {
         id: 'alb-bts-be',
@@ -819,7 +1361,7 @@
         coverImg: 'https://i.ytimg.com/vi/gdZLi9oWNZg/hqdefault.jpg',
         emoji: '🤍',
         gradient: 'from-slate-600 via-zinc-800 to-neutral-950',
-        tracks: ['bts-dynamite', 'bts-lifegoeson', 'bts-telepathy', 'bts-bluegrey']
+        tracks: ['ytc-07-gdZLi9oWNZg', 'ytc-22--5q5mZbe3V8', 'bts-telepathy', 'bts-bluegrey']
       },
       {
         id: 'alb-bts-mots7',
@@ -830,7 +1372,7 @@
         coverImg: 'https://i.ytimg.com/vi/mPVDGOVjRQ0/hqdefault.jpg',
         emoji: '7️⃣',
         gradient: 'from-blue-600 via-indigo-900 to-slate-950',
-        tracks: ['bts-on', 'bts-blackswan', 'bts-boywithluv', 'bts-filter']
+        tracks: ['bts-on', 'bts-blackswan', 'ytc-15-XsX3ATc3FbA', 'bts-filter']
       },
       {
         id: 'alb-bts-lyanswer',
@@ -911,78 +1453,22 @@
       }
     ];
 
-    const DEFAULT_CATALOG = [
-      // YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw) & COMPANION OST RADIO TRACKS
-      { id: 'ytmix-everytime', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'Everytime (Descendants of the Sun OST)', artist: 'CHEN & Punch', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Pop', duration: 211, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '📻', gradient: 'from-indigo-600 via-violet-900 to-black', djIntro: "From your YouTube Everytime radio mix, here is CHEN and Punch with Everytime!" },
-      { id: 'ytmix-always', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'Always (OST Radio Selection)', artist: 'Yoon Mi Rae', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 206, coverEmoji: '💫', gradient: 'from-blue-600 via-indigo-950 to-black', djIntro: "Continuing the OST radio vibe with Yoon Mi Rae — Always." },
-      { id: 'ytmix-thislove', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'This Love (OST Radio Selection)', artist: 'Davichi', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 228, coverEmoji: '🤍', gradient: 'from-violet-600 via-purple-950 to-black', djIntro: "Davichi's This Love keeps the Everytime radio mix going." },
-      { id: 'ytmix-youaremyeverything', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'You Are My Everything (OST Radio Selection)', artist: 'Gummy', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 240, coverEmoji: '🌙', gradient: 'from-sky-600 via-indigo-950 to-black', djIntro: "Gummy with You Are My Everything in the radio rotation." },
-      { id: 'ytmix-onceagain', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'Once Again (OST Radio Selection)', artist: 'Mad Clown, Kim Na Young', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'OST Hip-Hop Ballad', duration: 235, coverEmoji: '🎧', gradient: 'from-purple-600 via-slate-900 to-black', djIntro: "Mad Clown and Kim Na Young on Once Again." },
-      { id: 'ytmix-sayit', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'Say It! What Are You Doing? (OST Radio Selection)', artist: 'K.Will', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST', duration: 215, coverEmoji: '🎵', gradient: 'from-indigo-700 via-slate-900 to-black', djIntro: "K.Will with Say It! What Are You Doing? from the radio mix." },
-
-      // BTS CATALOG
-      { id: 'bts-dynamite', source: 'youtube', youtubeId: 'gdZLi9oWNZg', fallbackYtId: 'BV2FdDmGiW0', type: 'music', artistKey: 'BTS', title: 'Dynamite', artist: 'BTS', album: 'BE / Proof', genre: 'K-Pop Disco', duration: 223, coverEmoji: '🧨', gradient: 'from-pink-500 via-purple-700 to-indigo-900', djIntro: "Turning up the energy with BTS's record-shattering global smash hit, Dynamite!" },
-      { id: 'bts-butter', source: 'youtube', youtubeId: 'WMweEpGlu_U', fallbackYtId: 'OOMxU9f1F28', type: 'music', artistKey: 'BTS', title: 'Butter', artist: 'BTS', album: 'Proof', genre: 'K-Pop Dance', duration: 182, coverEmoji: '🧈', gradient: 'from-yellow-400 via-amber-600 to-neutral-900', djIntro: "Smooth like butter—here comes BTS with one of their biggest summer anthems." },
-      { id: 'bts-ptd', source: 'youtube', youtubeId: 'CuklIb9d3fI', fallbackYtId: 'a507x27579E', type: 'music', artistKey: 'BTS', title: 'Permission to Dance', artist: 'BTS', album: 'Butter / PTD Single', genre: 'K-Pop Pop', duration: 215, coverEmoji: '🕺', gradient: 'from-orange-500 via-amber-700 to-stone-900', djIntro: "No need to talk the talk, just walk the walk—BTS with Permission to Dance." },
-      { id: 'bts-yettocome', source: 'youtube', youtubeId: 'kXpOEzNZ8hQ', fallbackYtId: '62E_xyj_oDA', type: 'music', artistKey: 'BTS', title: 'Yet To Come (The Most Beautiful Moment)', artist: 'BTS', album: 'Proof', genre: 'K-Pop Ballad', duration: 239, coverEmoji: '🏜️', gradient: 'from-amber-600 via-stone-800 to-black', djIntro: "Celebrating a decade of BTS—their best moment is still Yet To Come." },
-      { id: 'bts-boywithluv', source: 'youtube', youtubeId: 'XsX3ATc3FbA', fallbackYtId: '8_vC1tL10uQ', type: 'music', artistKey: 'BTS', title: 'Boy With Luv (feat. Halsey)', artist: 'BTS, Halsey', album: 'Map of the Soul: 7', genre: 'K-Pop Funk', duration: 252, coverEmoji: '🌸', gradient: 'from-pink-400 via-rose-600 to-purple-900', djIntro: "Up next, pure joy and pink neon vibes: BTS and Halsey with Boy With Luv." },
-      { id: 'bts-springday', source: 'youtube', youtubeId: 'xEeFrLSkMm8', fallbackYtId: 'jjskoRh8GTE', type: 'music', artistKey: 'BTS', title: 'Spring Day', artist: 'BTS', album: 'You Never Walk Alone', genre: 'K-Pop Alternative', duration: 328, coverEmoji: '❄️', gradient: 'from-sky-500 via-blue-800 to-slate-950', djIntro: "Here is BTS's emotional classic, Spring Day." },
-      { id: 'bts-fakelove', source: 'youtube', youtubeId: '7C2z4GqqS5E', fallbackYtId: 'n_R0-Y3817Q', type: 'music', artistKey: 'BTS', title: 'FAKE LOVE', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'Emo Hip-Hop', duration: 318, coverEmoji: '🖤', gradient: 'from-zinc-700 via-neutral-900 to-black', djIntro: "Turning up the drama and intensity with BTS — FAKE LOVE." },
-      { id: 'bts-idol', source: 'youtube', youtubeId: 'pBuZEGYXA6E', fallbackYtId: 'K1scjjbfNsk', type: 'music', artistKey: 'BTS', title: 'IDOL', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'K-Pop Festival', duration: 231, coverEmoji: '🐯', gradient: 'from-fuchsia-600 via-amber-600 to-indigo-950', djIntro: "High-voltage energy on BTS's IDOL." },
-      { id: 'bts-dna', source: 'youtube', youtubeId: 'MBdVXkSdhwU', fallbackYtId: 'F-8_v76z4nQ', type: 'music', artistKey: 'BTS', title: 'DNA', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'EDM Pop', duration: 255, coverEmoji: '🧬', gradient: 'from-cyan-500 via-purple-700 to-slate-950', djIntro: "BTS with DNA." },
-      { id: 'bts-bst', source: 'youtube', youtubeId: 'hmE9f-TEutc', fallbackYtId: '6pA_Tou-DPI', type: 'music', artistKey: 'BTS', title: 'Blood Sweat & Tears', artist: 'BTS', album: 'WINGS', genre: 'Moombahton Trap', duration: 363, coverEmoji: '🍷', gradient: 'from-emerald-700 via-purple-900 to-black', djIntro: "Stepping into the WINGS era with BTS's Blood Sweat & Tears." },
-      { id: 'bts-micdrop', source: 'youtube', youtubeId: 'kTlv5_Bs8aw', fallbackYtId: 'L229QDxDakU', type: 'music', artistKey: 'BTS', title: 'MIC Drop (Steve Aoki Remix)', artist: 'BTS, Steve Aoki', album: 'Love Yourself 結 \'Answer\'', genre: 'Hip-Hop Trap', duration: 274, coverEmoji: '🎤', gradient: 'from-red-600 via-zinc-900 to-black', djIntro: "BTS and Steve Aoki on MIC Drop!" },
-      { id: 'bts-runbts', source: 'youtube', youtubeId: 'aqW4xBY0MXU', fallbackYtId: 'ss1X128s5eU', type: 'music', artistKey: 'BTS', title: 'Run BTS', artist: 'BTS', album: 'Proof', genre: 'K-Pop Rock/Hip-Hop', duration: 205, coverEmoji: '🏃', gradient: 'from-red-700 via-neutral-900 to-black', djIntro: "Here is Run BTS from the Proof anthology!" },
-      { id: 'bts-blackswan', source: 'youtube', youtubeId: '0lapF4DQPKQ', fallbackYtId: 'vGbuUFRdYqU', type: 'music', artistKey: 'BTS', title: 'Black Swan', artist: 'BTS', album: 'Map of the Soul: 7', genre: 'Orchestral Trap', duration: 217, coverEmoji: '🦢', gradient: 'from-slate-700 via-indigo-950 to-black', djIntro: "BTS's Black Swan." },
-      { id: 'bts-lifegoeson', source: 'youtube', youtubeId: '-5q5mZbe3V8', fallbackYtId: 'RvcP6V4h_q4', type: 'music', artistKey: 'BTS', title: 'Life Goes On', artist: 'BTS', album: 'BE', genre: 'Alternative Hip-Hop', duration: 230, coverEmoji: '🌿', gradient: 'from-teal-600 via-slate-800 to-neutral-950', djIntro: "A comforting acoustic melody from BTS—Life Goes On." },
-      { id: 'bts-on', source: 'youtube', youtubeId: 'mPVDGOVjRQ0', fallbackYtId: 'gwMa6gpoE9I', type: 'music', artistKey: 'BTS', title: 'ON', artist: 'BTS', album: 'Map of the Soul: 7', genre: 'Marching Hip-Hop', duration: 306, coverEmoji: '🥁', gradient: 'from-blue-700 via-slate-900 to-black', djIntro: "Stadium drumlines incoming with BTS — ON." },
-      { id: 'bts-fire', source: 'youtube', youtubeId: 'ALj5MKjy2BU', fallbackYtId: '4ujQOR2DMFM', type: 'music', artistKey: 'BTS', title: 'FIRE (불타오르네)', artist: 'BTS', album: 'WINGS / Young Forever', genre: 'Electro Trap', duration: 294, coverEmoji: '🔥', gradient: 'from-orange-600 via-red-800 to-black', djIntro: "BTS's classic anthem FIRE." },
-      { id: 'bts-dope', source: 'youtube', youtubeId: 'BVwAVbKYYeM', fallbackYtId: 'H8lYMWZD5P8', type: 'music', artistKey: 'BTS', title: 'DOPE (쩔어)', artist: 'BTS', album: 'The Most Beautiful Moment in Life', genre: 'Electronic Hip-Hop', duration: 257, coverEmoji: '🎷', gradient: 'from-red-600 via-amber-800 to-black', djIntro: "Throwback energy with BTS — DOPE." },
-      { id: 'bts-saveme', source: 'youtube', youtubeId: 'GZjt_sA2eso', fallbackYtId: 'L51-1L_p2cM', type: 'music', artistKey: 'BTS', title: 'Save ME', artist: 'BTS', album: 'Young Forever', genre: 'Tropical House', duration: 216, coverEmoji: '☁️', gradient: 'from-cyan-700 via-slate-800 to-neutral-950', djIntro: "BTS's Save ME." },
-      { id: 'bts-ineedu', source: 'youtube', youtubeId: 'NMdTd9e-LEI', fallbackYtId: 'jjskoRh8GTE', type: 'music', artistKey: 'BTS', title: 'I NEED U', artist: 'BTS', album: 'The Most Beautiful Moment in Life Pt.1', genre: 'Electro R&B', duration: 219, coverEmoji: '💔', gradient: 'from-rose-700 via-purple-950 to-black', djIntro: "BTS with I NEED U." },
-      { id: 'bts-euphoria', source: 'youtube', youtubeId: 'kX0vO4vlJuU', fallbackYtId: '185-7T48-sQ', type: 'music', artistKey: 'BTS', title: 'Euphoria (Jungkook Solo)', artist: 'BTS (Jungkook)', album: 'Love Yourself 結 \'Answer\'', genre: 'Future Bass Pop', duration: 229, coverEmoji: '🌈', gradient: 'from-sky-400 via-indigo-700 to-slate-950', djIntro: "Euphoria by Jungkook of BTS." },
-      { id: 'bts-filter', source: 'youtube', youtubeId: 'dNUnnb8F-Cw', fallbackYtId: '2nYH1-R4E6s', type: 'music', artistKey: 'BTS', title: 'Filter (Jimin Solo)', artist: 'BTS (Jimin)', album: 'Map of the Soul: 7', genre: 'Latin Pop', duration: 180, coverEmoji: '🎭', gradient: 'from-rose-500 via-red-800 to-black', djIntro: "Jimin on Filter." },
-      { id: 'bts-telepathy', source: 'youtube', youtubeId: 'u6unJQownW4', fallbackYtId: 't_t-i3R-q9Q', type: 'music', artistKey: 'BTS', title: 'Telepathy', artist: 'BTS', album: 'BE', genre: 'Funk Pop', duration: 202, coverEmoji: '📡', gradient: 'from-violet-600 via-indigo-800 to-slate-950', djIntro: "BTS with Telepathy." },
-      { id: 'bts-bluegrey', source: 'youtube', youtubeId: 'amnspvOH-EE', fallbackYtId: 'i1-P2v-M8sQ', type: 'music', artistKey: 'BTS', title: 'Blue & Grey', artist: 'BTS', album: 'BE', genre: 'Acoustic Pop Ballad', duration: 255, coverEmoji: '🌧️', gradient: 'from-slate-500 via-blue-950 to-black', djIntro: "BTS with Blue & Grey." },
-
-      // BACKSTREET BOYS
-      { id: 'bsb-iwantitthatway', source: 'youtube', youtubeId: '4fndeDfaWCg', fallbackYtId: 'y3-3k6s7X7o', type: 'music', artistKey: 'BSB', title: 'I Want It That Way', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', genre: '90s Pop Classic', duration: 213, coverEmoji: '🎤', gradient: 'from-sky-500 via-blue-800 to-slate-950', djIntro: "An unmistakable pop classic—Backstreet Boys with I Want It That Way." },
-      { id: 'bsb-everybody', source: 'youtube', youtubeId: '6M6samPEMpM', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'Everybody (Backstreet\'s Back)', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', genre: '90s Dance Pop', duration: 286, coverEmoji: '🕺', gradient: 'from-indigo-600 via-purple-900 to-black', djIntro: "Everybody rock your body—Backstreet's Back!" },
-      { id: 'bsb-shapeofmyheart', source: 'youtube', youtubeId: 'OT5msu-jgYM', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'Shape of My Heart', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', genre: 'Pop Ballad', duration: 230, coverEmoji: '💙', gradient: 'from-blue-600 via-slate-800 to-black', djIntro: "Backstreet Boys with Shape of My Heart." },
-      { id: 'bsb-aslongasyouloveme', source: 'youtube', youtubeId: '0Gl2QnHNpkA', fallbackYtId: '4fndeDfaWCg', type: 'music', artistKey: 'BSB', title: 'As Long As You Love Me', artist: 'Backstreet Boys', album: 'Millennium & Greatest Hits', genre: '90s Pop', duration: 214, coverEmoji: '🎶', gradient: 'from-cyan-600 via-blue-900 to-black', djIntro: "As Long As You Love Me by the Backstreet Boys." },
-
-      // NSYNC
-      { id: 'nsync-tearinupmyheart', source: 'youtube', youtubeId: 's-m2Y3077xQ', fallbackYtId: 'eo4u4hyh7RA', type: 'music', artistKey: 'NSYNC', title: 'Tearin\' Up My Heart', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', genre: '90s Boy Band Pop', duration: 210, coverEmoji: '✨', gradient: 'from-cyan-500 via-teal-800 to-slate-950', djIntro: "NSYNC bringing pure pop nostalgia with Tearin' Up My Heart." },
-      { id: 'nsync-thisipromiseyou', source: 'youtube', youtubeId: 'G-1t0-3M7h0', fallbackYtId: 's-m2Y3077xQ', type: 'music', artistKey: 'NSYNC', title: 'This I Promise You', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', genre: 'Pop Ballad', duration: 266, coverEmoji: '💫', gradient: 'from-teal-600 via-indigo-900 to-black', djIntro: "NSYNC with the ballad This I Promise You." },
-      { id: 'nsync-itsgonnabeme', source: 'youtube', youtubeId: 'eo4u4hyh7RA', fallbackYtId: 's-m2Y3077xQ', type: 'music', artistKey: 'NSYNC', title: 'It\'s Gonna Be Me', artist: 'NSYNC', album: 'No Strings Attached & NSYNC', genre: '2000s Pop Dance', duration: 192, coverEmoji: '🔥', gradient: 'from-blue-600 via-teal-900 to-black', djIntro: "It's Gonna Be Me from NSYNC!" },
-
-      // BOYZONE
-      { id: 'bz-nomatterwhat', source: 'youtube', youtubeId: '7e5M5t03W7Q', fallbackYtId: 'g3v4L7_g7-8', type: 'music', artistKey: 'BOYZONE', title: 'No Matter What', artist: 'Boyzone', album: 'Where We Belong & By Request', genre: 'Pop Ballad', duration: 274, coverEmoji: '🍀', gradient: 'from-emerald-500 via-green-800 to-slate-950', djIntro: "Boyzone's timeless anthem, No Matter What." },
-      { id: 'bz-everydayiloveyou', source: 'youtube', youtubeId: 'g3v4L7_g7-8', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Every Day I Love You', artist: 'Boyzone', album: 'Where We Belong & By Request', genre: 'Pop Ballad', duration: 213, coverEmoji: '💚', gradient: 'from-green-600 via-teal-900 to-black', djIntro: "Boyzone with Every Day I Love You." },
-      { id: 'bz-pictureofyou', source: 'youtube', youtubeId: '9W2j7K4mN1v', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Picture of You', artist: 'Boyzone', album: 'Where We Belong & By Request', genre: '90s Britpop / Pop', duration: 208, coverEmoji: '📸', gradient: 'from-lime-600 via-emerald-900 to-black', djIntro: "Picture of You by Boyzone." },
-      { id: 'bz-words', source: 'youtube', youtubeId: 'fQ3d8_0T5kU', fallbackYtId: '7e5M5t03W7Q', type: 'music', artistKey: 'BOYZONE', title: 'Words', artist: 'Boyzone', album: 'Where We Belong & By Request', genre: 'Acoustic Pop Ballad', duration: 244, coverEmoji: '🎼', gradient: 'from-emerald-700 via-slate-900 to-black', djIntro: "Boyzone singing Words." },
-
-      // YUMI (P-POP)
-      { id: 'yumi-thisisourtime', source: 'youtube', youtubeId: 'kXpOEzNZ8hQ', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'This Is Our Time', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', genre: 'P-Pop Anthem', duration: 218, coverEmoji: '🇵🇭', gradient: 'from-rose-500 via-fuchsia-800 to-slate-950', djIntro: "P-Pop spotlight on YUMI with This Is Our Time!" },
-      { id: 'yumi-ikawangdahilan', source: 'youtube', youtubeId: 'xEeFrLSkMm8', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'Ikaw Ang Dahilan', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', genre: 'OPM / P-Pop Ballad', duration: 242, coverEmoji: '💖', gradient: 'from-pink-600 via-rose-900 to-black', djIntro: "YUMI with Ikaw Ang Dahilan." },
-      { id: 'yumi-dinamatitinag', source: 'youtube', youtubeId: 'mPVDGOVjRQ0', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'Di Na Matitinag', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', genre: 'P-Pop Pop', duration: 205, coverEmoji: '⚡', gradient: 'from-fuchsia-600 via-purple-900 to-black', djIntro: "Unstoppable P-Pop energy from YUMI — Di Na Matitinag." },
-      { id: 'yumi-you', source: 'youtube', youtubeId: 'kX0vO4vlJuU', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'YUMI', title: 'You', artist: 'YUMI (P-Pop)', album: 'YUMI — P-Pop Anthology & Singles', genre: 'P-Pop R&B Pop', duration: 211, coverEmoji: '✨', gradient: 'from-rose-600 via-indigo-900 to-black', djIntro: "YUMI with You." },
-
-      // MICHAEL SAGER
-      { id: 'ms-paanokosasabihin', source: 'youtube', youtubeId: 'amnspvOH-EE', fallbackYtId: 'xEeFrLSkMm8', type: 'music', artistKey: 'MSAGER', title: 'Paano Ba Sasabihin (Paano Ko Sasabihin)', artist: 'Michael Sager', album: 'Michael Sager — OPM & Pop Singles', genre: 'OPM Pop Ballad', duration: 234, coverEmoji: '🎶', gradient: 'from-amber-500 via-orange-800 to-slate-950', djIntro: "Featuring Michael Sager with Paano Ba Sasabihin — Paano Ko Sasabihin." },
-      { id: 'ms-maygustonako', source: 'youtube', youtubeId: 'XsX3ATc3FbA', fallbackYtId: 'gdZLi9oWNZg', type: 'music', artistKey: 'MSAGER', title: 'May Gusto Na \'Ko Sa\'yo (May Gusto Na Ako Sayo)', artist: 'Michael Sager', album: 'Michael Sager — OPM & Pop Singles', genre: 'Pinoy Pop Romance', duration: 204, coverEmoji: '💛', gradient: 'from-yellow-500 via-amber-800 to-black', djIntro: "Here is Michael Sager with May Gusto Na 'Ko Sa'yo!" }
-    ];
+    function stripBGYO(text = '') {
+      return String(text || '').replace(/\bBGYO\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+    }
 
     function loadCatalogFromStorage() {
       try {
         const saved = JSON.parse(localStorage.getItem('spotify_2026_imported_tracks') || '[]');
         const cleanedSaved = saved
-          .filter(t => !(t.artistKey === 'BGYO' || /\bBGYO\b/i.test(t.artist || '') || /\bBGYO\b/i.test(t.album || '')))
+          .filter(t => !(t.artistKey === 'BGYO' || /\bBGYO\b/i.test(t.artist || '') || /\bBGYO\b/i.test(t.album || '') || /\bBGYO\b/i.test(t.title || '')))
           .map(t => {
+            const cleanArtist = stripBGYO(t.artist) || 'Imported Artist';
+            const cleanAlbum = stripBGYO(t.album) || 'YouTube Imports';
             if (t.source === 'mp3' && (!t.audioUrl || t.audioUrl.startsWith('blob:'))) {
-              return { ...t, audioUrl: null };
+              return { ...t, artist: cleanArtist, album: cleanAlbum, audioUrl: null };
             }
-            return t;
+            return { ...t, artist: cleanArtist, album: cleanAlbum };
           });
         return [...cleanedSaved, ...DEFAULT_CATALOG];
       } catch (e) {
@@ -993,9 +1479,9 @@
     let CATALOG = loadCatalogFromStorage();
 
     const BLEND_FRIENDS = [
-      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS, Everytime OST Mix & Backstreet Boys', sharedTracks: ['bts-dynamite', 'ytmix-everytime', 'bsb-iwantitthatway', 'bts-butter'] },
-      { id: 'maya', name: 'Maya Lin', avatar: '🇵🇭', match: 94, color: 'from-rose-500 to-amber-600', vibe: 'YUMI (P-Pop), Michael Sager & Boyzone', sharedTracks: ['yumi-thisisourtime', 'ms-paanokosasabihin', 'ms-maygustonako', 'bz-nomatterwhat'] },
-      { id: 'sam', name: 'Samira Patel', avatar: '📻', match: 91, color: 'from-indigo-600 to-emerald-600', vibe: 'Everytime Mix (RDVj-JE5IbdCw), NSYNC & BTS', sharedTracks: ['ytmix-everytime', 'ytmix-always', 'nsync-itsgonnabeme', 'bts-springday'] }
+      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'Everytime Mix, BTS & Curated OST Vault', sharedTracks: ['ytc-01-everytime', 'ytc-07-gdZLi9oWNZg', 'bsb-iwantitthatway', 'ytc-11-pcKR0LPwoYs'] },
+      { id: 'maya', name: 'Maya Lin', avatar: '🇵🇭', match: 94, color: 'from-rose-500 to-amber-600', vibe: 'YUMI (P-Pop), Michael Sager & Curated Pop', sharedTracks: ['yumi-thisisourtime', 'ms-paanokosasabihin', 'ytc-02-0A8NQfhzcsM', 'ytc-20-ekr2nIex040'] },
+      { id: 'sam', name: 'Samira Patel', avatar: '📻', match: 91, color: 'from-indigo-600 to-emerald-600', vibe: 'RDVj-JE5IbdCw Mix, Vocal Ballads & NSYNC', sharedTracks: ['ytc-01-everytime', 'ytc-05-W0cs6ciCt_k', 'nsync-itsgonnabeme', 'bts-springday'] }
     ];
 
     const CONNECT_DEVICES = [
@@ -1010,9 +1496,9 @@
      *************************************************************************/
     const state = {
       currentView: 'home',
-      selectedArtistKey: 'BTS',
+      selectedArtistKey: 'YTRADIO',
       selectedAlbumId: 'alb-yt-everytime-mix',
-      selectedPlaylistId: 'pl-everytime-mix',
+      selectedPlaylistId: 'pl-curated-ost',
       homeFilter: 'all',
       libraryFilter: 'all',
       rightTab: 'nowplaying',
@@ -1022,7 +1508,7 @@
       offlineMode: false,
 
       // Playback State
-      currentTrackId: 'ytmix-everytime',
+      currentTrackId: 'ytc-01-everytime',
       userIntendedPlaying: false,
       isPlaying: false,
       currentTime: 0,
@@ -1045,7 +1531,7 @@
       // Automated Features State
       aiDjEnabled: false,
       aiDjSpeaking: false,
-      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your Everytime mix, BTS, boy band, P-Pop, and offline MP3 tracks with live commentary.",
+      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your Everytime mix, curated OST & pop tracks, BTS, boy bands, YUMI, Michael Sager, and offline MP3s.",
       selectedBlendFriendId: 'alex',
       jamActive: true,
       jamParticipants: [
@@ -1054,18 +1540,59 @@
         { name: 'Alex', emoji: '💜', color: 'text-purple-400' }
       ],
       queue: [
-        'ytmix-everytime', 'ytmix-always', 'bts-dynamite', 'bsb-iwantitthatway',
-        'nsync-tearinupmyheart', 'bz-nomatterwhat', 'yumi-thisisourtime', 'ms-paanokosasabihin'
+        'ytc-01-everytime', 'ytc-05-W0cs6ciCt_k', 'ytc-07-gdZLi9oWNZg', 'ytc-08-WMweEpGlu_U',
+        'ytc-11-pcKR0LPwoYs', 'bsb-iwantitthatway', 'yumi-thisisourtime', 'ms-paanokosasabihin'
       ],
-      likedIds: new Set(['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'ms-paanokosasabihin']),
+      likedIds: new Set(['ytc-01-everytime', 'ytc-07-gdZLi9oWNZg', 'bsb-iwantitthatway', 'ms-paanokosasabihin']),
       playlists: [
+        {
+          id: 'pl-curated-ost',
+          name: 'Curated OST & Vocal Ballads',
+          subtitle: 'Structured studio collection: Everytime, Beautiful, Still, Promise, Stay With Me & more',
+          emoji: '🎼',
+          gradient: 'from-sky-600 via-indigo-900 to-black',
+          tracks: [
+            'ytc-01-everytime',
+            'ytc-04-f0EoRGFcMc4',
+            'ytc-05-W0cs6ciCt_k',
+            'ytc-06-c_nkE-wWcmI',
+            'ytc-09-zRsN2LboBn0',
+            'ytc-10-nGx3s06J9Mo',
+            'ytc-11-pcKR0LPwoYs',
+            'ytc-13-6GC8JF2FOgA',
+            'ytc-14-FfzfdBVc3s0',
+            'ytc-16-srH63CP-7ZA',
+            'ytc-17-elHxX3Qj27w',
+            'ytc-22--5q5mZbe3V8',
+            'ytc-23-P_P38C9_pZg'
+          ]
+        },
+        {
+          id: 'pl-curated-pop',
+          name: 'Curated Pop & MV Studio Collection',
+          subtitle: 'Cleanly deduplicated studio list: 0A8NQfhzcsM, CuklIb9d3fI, gdZLi9oWNZg, WMweEpGlu_U & more',
+          emoji: '🎬',
+          gradient: 'from-rose-600 via-fuchsia-800 to-black',
+          tracks: [
+            'ytc-02-0A8NQfhzcsM',
+            'ytc-03-CuklIb9d3fI',
+            'ytc-07-gdZLi9oWNZg',
+            'ytc-08-WMweEpGlu_U',
+            'ytc-12-CevxZvSJLk8',
+            'ytc-15-XsX3ATc3FbA',
+            'ytc-18-aBNyHAasnSM',
+            'ytc-19-kJQP7kiw5Fk',
+            'ytc-20-ekr2nIex040',
+            'ytc-21-fWNaR-rxAic'
+          ]
+        },
         {
           id: 'pl-everytime-mix',
           name: 'YT Radio: Everytime Mix (RDVj-JE5IbdCw)',
           subtitle: 'CHEN & Punch — Everytime + OST Radio Mix',
           emoji: '📻',
           gradient: 'from-indigo-600 via-violet-800 to-black',
-          tracks: ['ytmix-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytmix-sayit']
+          tracks: ['ytc-01-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytc-17-elHxX3Qj27w']
         },
         {
           id: 'pl-bts',
@@ -1073,7 +1600,7 @@
           subtitle: 'All essential BTS hits & anthology classics',
           emoji: '💜',
           gradient: 'from-purple-600 via-indigo-800 to-black',
-          tracks: ['bts-dynamite', 'bts-butter', 'bts-yettocome', 'bts-runbts', 'bts-boywithluv', 'bts-springday', 'bts-fakelove', 'bts-idol', 'bts-dna', 'bts-bst', 'bts-micdrop']
+          tracks: ['ytc-07-gdZLi9oWNZg', 'ytc-08-WMweEpGlu_U', 'bts-yettocome', 'bts-runbts', 'ytc-15-XsX3ATc3FbA', 'bts-springday', 'bts-fakelove', 'bts-idol', 'bts-dna', 'bts-bst', 'bts-micdrop']
         },
         {
           id: 'pl-boybands',
@@ -1097,14 +1624,63 @@
           subtitle: '4 saved tracks',
           emoji: '💚',
           gradient: 'from-violet-600 to-indigo-900',
-          tracks: ['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'ms-paanokosasabihin']
+          tracks: ['ytc-01-everytime', 'ytc-07-gdZLi9oWNZg', 'bsb-iwantitthatway', 'ms-paanokosasabihin']
         }
       ],
       wrappedSlide: 0
     };
 
     /*************************************************************************
-     * 4. ONLINE / OFFLINE MODE TOGGLE
+     * 4. TIME-AWARE DAYLIST & DISCOVER WEEKLY GENERATORS
+     *************************************************************************/
+    function getDaylistProfile(hour = new Date().getHours()) {
+      if (hour >= 5 && hour < 12) {
+        return {
+          title: 'Morning OST & Sunshine Pop Daylist',
+          vibeTag: 'MORNING • 5AM–12PM',
+          badge: 'AM',
+          gradient: 'from-amber-500 via-orange-700 to-slate-950',
+          description: 'Bright morning vocals, Everytime radio warmth, and uplifting pop to start the day.',
+          trackIds: ['ytc-01-everytime', 'ytc-03-CuklIb9d3fI', 'ytc-08-WMweEpGlu_U', 'yumi-thisisourtime', 'ms-maygustonako', 'ytc-21-fWNaR-rxAic']
+        };
+      }
+      if (hour >= 12 && hour < 18) {
+        return {
+          title: 'Afternoon Anthem & Crossover Daylist',
+          vibeTag: 'AFTERNOON • 12PM–6PM',
+          badge: 'PM',
+          gradient: 'from-sky-500 via-indigo-800 to-slate-950',
+          description: 'High-energy pop hooks, curated MV picks, and boy band staples for midday momentum.',
+          trackIds: ['ytc-07-gdZLi9oWNZg', 'ytc-02-0A8NQfhzcsM', 'ytc-12-CevxZvSJLk8', 'ytc-20-ekr2nIex040', 'bsb-iwantitthatway', 'nsync-itsgonnabeme']
+        };
+      }
+      return {
+        title: 'Late-Night Ballads & OST Sanctuary Daylist',
+        vibeTag: 'EVENING / NIGHT • 6PM–5AM',
+        badge: 'NIGHT',
+        gradient: 'from-indigo-700 via-purple-950 to-black',
+        description: 'Emotional K-Drama OST ballads, late-night reflections, and smooth vocals after sundown.',
+        trackIds: ['ytc-05-W0cs6ciCt_k', 'ytc-11-pcKR0LPwoYs', 'ytc-09-zRsN2LboBn0', 'ytc-16-srH63CP-7ZA', 'ytc-23-P_P38C9_pZg', 'ms-paanokosasabihin']
+      };
+    }
+
+    function getDiscoverWeeklyTracks() {
+      const picks = [
+        'ytc-04-f0EoRGFcMc4',
+        'ytc-06-c_nkE-wWcmI',
+        'ytc-10-nGx3s06J9Mo',
+        'ytc-13-6GC8JF2FOgA',
+        'ytc-14-FfzfdBVc3s0',
+        'ytc-18-aBNyHAasnSM',
+        'ytc-19-kJQP7kiw5Fk',
+        'yumi-ikawangdahilan',
+        'bz-nomatterwhat'
+      ];
+      return picks.map(id => getTrackById(id));
+    }
+
+    /*************************************************************************
+     * 5. ONLINE / OFFLINE MODE TOGGLE
      *************************************************************************/
     function toggleOfflineMode() {
       state.offlineMode = !state.offlineMode;
@@ -1131,7 +1707,7 @@
     }
 
     /*************************************************************************
-     * 5. ANTI-SKIP HYBRID AUDIO STREAM ENGINE (YOUTUBE IFRAME + OFFLINE MP3)
+     * 6. ANTI-SKIP HYBRID AUDIO STREAM ENGINE (YOUTUBE IFRAME + OFFLINE MP3)
      *************************************************************************/
     class HybridSpotifyPlayer {
       constructor() {
@@ -1606,7 +2182,7 @@
     }
 
     /*************************************************************************
-     * 6. YOUTUBE & OFFLINE MP3 IMPORTER
+     * 7. YOUTUBE & OFFLINE MP3 IMPORTER
      *************************************************************************/
     function openImportModal() {
       const modal = document.getElementById('import-modal');
@@ -1659,13 +2235,14 @@
           const titleInput = document.getElementById('yt-import-title');
           const artistInput = document.getElementById('yt-import-artist');
           if (data.title) {
-            const parts = data.title.split(' - ');
+            const cleanTitle = stripBGYO(data.title);
+            const parts = cleanTitle.split(' - ');
             if (parts.length >= 2) {
-              artistInput.value = parts[0].trim();
+              artistInput.value = stripBGYO(parts[0].trim());
               titleInput.value = parts.slice(1).join(' - ').trim();
             } else {
-              titleInput.value = data.title;
-              if (!artistInput.value) artistInput.value = data.author_name || 'YouTube Artist';
+              titleInput.value = cleanTitle;
+              if (!artistInput.value) artistInput.value = stripBGYO(data.author_name || 'YouTube Artist');
             }
           }
           showToast('✅ Fetched song info via YouTube oEmbed!');
@@ -1683,9 +2260,9 @@
         return;
       }
 
-      const title = document.getElementById('yt-import-title').value.trim() || `YouTube Track (${videoId})`;
-      const artist = document.getElementById('yt-import-artist').value.trim() || 'Imported Artist';
-      const album = document.getElementById('yt-import-album').value.trim() || 'YouTube Imports';
+      const title = stripBGYO(document.getElementById('yt-import-title').value.trim()) || `YouTube Track (${videoId})`;
+      const artist = stripBGYO(document.getElementById('yt-import-artist').value.trim()) || 'Imported Artist';
+      const album = stripBGYO(document.getElementById('yt-import-album').value.trim()) || 'YouTube Imports';
       const targetPlaylistId = document.getElementById('yt-import-playlist').value;
 
       const newTrack = {
@@ -1697,6 +2274,7 @@
         title,
         artist,
         album,
+        collectionTag: album,
         genre: 'YouTube Import',
         duration: 215,
         coverImg: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
@@ -1744,9 +2322,9 @@
         const file = files[i];
         const trackId = `mp3-${Date.now()}-${i}`;
         const blobUrl = URL.createObjectURL(file);
-        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        const cleanName = stripBGYO(file.name.replace(/\.[^/.]+$/, ''));
         const parts = cleanName.split(' - ');
-        const artist = parts.length >= 2 ? parts[0].trim() : 'Offline MP3 File';
+        const artist = stripBGYO(parts.length >= 2 ? parts[0].trim() : 'Offline MP3 File');
         const title = parts.length >= 2 ? parts.slice(1).join(' - ').trim() : cleanName;
 
         await offlineStore.saveFile(trackId, file, { title, artist });
@@ -1760,6 +2338,7 @@
           title,
           artist,
           album: 'Offline MP3 Vault',
+          collectionTag: 'Offline MP3 Vault',
           genre: 'Offline MP3',
           duration: 180,
           coverEmoji: '💿',
@@ -1792,7 +2371,7 @@
     }
 
     /*************************************************************************
-     * 7. AI DJ ("DJ X") SPEECH COMMENTARY ENGINE
+     * 8. AI DJ ("DJ X") SPEECH COMMENTARY ENGINE
      *************************************************************************/
     function triggerAIDJCommentary(track, customLine = null) {
       if (!state.aiDjEnabled) return;
@@ -1855,7 +2434,7 @@
     }
 
     /*************************************************************************
-     * 8. EXPLICIT USER-DRIVEN PLAYBACK & QUEUE CONTROLS
+     * 9. EXPLICIT USER-DRIVEN PLAYBACK & QUEUE CONTROLS
      *************************************************************************/
     function getTrackById(id) {
       return CATALOG.find(t => t.id === id) || CATALOG[0];
@@ -1900,6 +2479,14 @@
       state.queue = [...alb.tracks];
       playTrack(alb.tracks[0], state.aiDjEnabled);
       showToast(`💿 Playing album: ${alb.title}`);
+    }
+
+    function playPlaylistCollection(playlistId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!pl || !pl.tracks.length) return;
+      state.queue = [...pl.tracks];
+      playTrack(pl.tracks[0], state.aiDjEnabled);
+      showToast(`🎶 Playing playlist: ${pl.name}`);
     }
 
     function togglePlayPause() {
@@ -2030,7 +2617,7 @@
     }
 
     /*************************************************************************
-     * 9. PROGRESS SYNC & LIVE JAM SIMULATOR
+     * 10. PROGRESS SYNC & LIVE JAM SIMULATOR
      *************************************************************************/
     setInterval(() => {
       if (state.isPlaying) {
@@ -2091,7 +2678,7 @@
     requestAnimationFrame(renderVisualizerLoop);
 
     /*************************************************************************
-     * 10. NAVIGATION & VIEW RENDERERS
+     * 11. NAVIGATION & VIEW RENDERERS
      *************************************************************************/
     function navigateTo(view, param = null) {
       state.currentView = view;
@@ -2171,7 +2758,7 @@
         subtitle: 'Custom Playlist • 4 tracks',
         emoji: '🎶',
         gradient: 'from-cyan-600 to-blue-900',
-        tracks: ['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'yumi-thisisourtime']
+        tracks: ['ytc-01-everytime', 'ytc-07-gdZLi9oWNZg', 'bsb-iwantitthatway', 'yumi-thisisourtime']
       };
       state.playlists.unshift(newPl);
       renderSidebarLibrary();
@@ -2181,6 +2768,10 @@
 
     function renderSidebarLibrary() {
       const container = document.getElementById('sidebar-library-list');
+      const daylist = getDaylistProfile();
+      const badgeEl = document.getElementById('sidebar-daylist-badge');
+      if (badgeEl) badgeEl.textContent = daylist.badge;
+
       let items = [];
 
       if (state.libraryFilter === 'all' || state.libraryFilter === 'artist') {
@@ -2255,6 +2846,8 @@
         case 'album': container.innerHTML = buildAlbumHTML(state.selectedAlbumId); break;
         case 'search': container.innerHTML = buildSearchHTML(); break;
         case 'aidj': container.innerHTML = buildAIDJHTML(); break;
+        case 'daylist': container.innerHTML = buildDaylistHTML(); break;
+        case 'discover': container.innerHTML = buildDiscoverHTML(); break;
         case 'blend': container.innerHTML = buildBlendHTML(); break;
         case 'jam': container.innerHTML = buildJamHTML(); break;
         case 'playlist': container.innerHTML = buildPlaylistHTML(state.selectedPlaylistId); break;
@@ -2264,9 +2857,11 @@
     function buildHomeHTML() {
       const hr = new Date().getHours();
       const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+      const daylist = getDaylistProfile(hr);
 
       let filteredCatalog = CATALOG;
-      if (state.homeFilter === 'YTRADIO') filteredCatalog = CATALOG.filter(t => t.artistKey === 'YTRADIO');
+      if (state.homeFilter === 'YTRADIO') filteredCatalog = CATALOG.filter(t => t.artistKey === 'YTRADIO' || t.collectionTag === 'Everytime Radio Mix (RDVj-JE5IbdCw)');
+      if (state.homeFilter === 'CURATEDYT') filteredCatalog = CATALOG.filter(t => t.id.startsWith('ytc-'));
       if (state.homeFilter === 'BTS') filteredCatalog = CATALOG.filter(t => t.artistKey === 'BTS');
       if (state.homeFilter === 'BOYBANDS') filteredCatalog = CATALOG.filter(t => ['BSB', 'NSYNC', 'BOYZONE'].includes(t.artistKey));
       if (state.homeFilter === 'PPOP') filteredCatalog = CATALOG.filter(t => ['YUMI', 'MSAGER'].includes(t.artistKey));
@@ -2277,6 +2872,7 @@
           ${[
             { id: 'all', label: 'All Music' },
             { id: 'YTRADIO', label: '📻 Everytime Mix (RDVj-JE5IbdCw)' },
+            { id: 'CURATEDYT', label: '🎬 Curated YT Vault' },
             { id: 'BTS', label: '💜 BTS' },
             { id: 'BOYBANDS', label: '🎤 Backstreet Boys, NSYNC & Boyzone' },
             { id: 'PPOP', label: '🇵🇭 YUMI & Michael Sager' },
@@ -2290,10 +2886,13 @@
         <section class="mb-7">
           <div class="flex items-center justify-between mb-3">
             <h1 class="text-2xl md:text-3xl font-black tracking-tight">${greeting}</h1>
-            <button onclick="openImportModal()" class="text-xs font-bold text-[#1DB954] hover:underline">+ Import YouTube / Offline MP3</button>
+            <div class="flex items-center gap-3">
+              <button onclick="navigateTo('daylist')" class="text-xs font-bold text-amber-300 hover:underline">🌅 ${daylist.vibeTag}</button>
+              <button onclick="openImportModal()" class="text-xs font-bold text-[#1DB954] hover:underline">+ Import YouTube / Offline MP3</button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
             ${Object.values(ARTISTS).map(art => `
               <div onclick="navigateTo('artist', '${art.key}')" class="flex items-center bg-[#242424]/90 hover:bg-[#2a2a2a] rounded-lg overflow-hidden cursor-pointer transition group pr-3">
                 <div class="w-14 h-14 bg-gradient-to-br ${art.bannerGradient} flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden">
@@ -2312,8 +2911,32 @@
         <section class="mb-8">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-xl font-extrabold tracking-tight">Featured Albums & Collections</h2>
-              <p class="text-xs text-[#b3b3b3]">Everytime Radio Mix (RDVj-JE5IbdCw), BTS, Backstreet Boys, NSYNC, Boyzone, YUMI & Michael Sager</p>
+              <h2 class="text-xl font-extrabold tracking-tight">Curated Studio Playlists & Albums</h2>
+              <p class="text-xs text-[#b3b3b3]">Structured YUMI & Michael Sager style collections for Curated OST & Vocal Ballads, Curated Pop & MV, Everytime Mix, BTS & Boy Bands</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${state.playlists.filter(p => p.id !== 'pl-liked').map(pl => `
+              <div onclick="navigateTo('playlist', '${pl.id}')" class="bg-[#181818] hover:bg-[#242424] p-3.5 rounded-xl cursor-pointer transition group flex flex-col">
+                <div class="aspect-square w-full rounded-lg bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-5xl mb-3 shadow-lg relative overflow-hidden">
+                  <span>${pl.emoji}</span>
+                  <button onclick="event.stopPropagation(); playPlaylistCollection('${pl.id}')" class="w-11 h-11 rounded-full bg-[#1DB954] text-black font-bold flex items-center justify-center shadow-xl absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition hover:scale-105">
+                    ▶
+                  </button>
+                </div>
+                <h3 class="font-bold text-sm text-white truncate mb-0.5">${pl.name}</h3>
+                <p class="text-xs text-[#b3b3b3] truncate">${pl.tracks.length} tracks • ${pl.subtitle}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Featured Albums & Releases</h2>
+              <p class="text-xs text-[#b3b3b3]">Everytime Radio Mix (RDVj-JE5IbdCw), Curated YT Vault Albums, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI & Michael Sager</p>
             </div>
           </div>
 
@@ -2337,7 +2960,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-xl font-extrabold tracking-tight">
-                ${state.homeFilter === 'all' ? 'All Tracks (Online YouTube + Offline MP3)' : `${state.homeFilter} Songs`}
+                ${state.homeFilter === 'all' ? `All Tracks (${filteredCatalog.length} — Online YouTube + Offline MP3)` : `${state.homeFilter} Songs (${filteredCatalog.length})`}
               </h2>
               <p class="text-xs text-[#b3b3b3]">Each song stays active on error so you can retry, swap YouTube ID, or attach a local MP3</p>
             </div>
@@ -2358,7 +2981,7 @@
     }
 
     function buildArtistHTML(artistKey) {
-      const artist = ARTISTS[artistKey] || ARTISTS.BTS;
+      const artist = ARTISTS[artistKey] || ARTISTS.YTRADIO;
       const artistAlbums = ALBUMS.filter(a => a.artistKey === artist.key);
       const artistTracks = CATALOG.filter(t => t.artistKey === artist.key);
 
@@ -2374,7 +2997,8 @@
                 <span class="text-xs font-extrabold uppercase tracking-wider text-white/90">Verified Collection</span>
               </div>
               <h1 class="text-4xl md:text-6xl font-black tracking-tight text-white mb-2">${artist.name}</h1>
-              <p class="text-xs md:text-sm text-white/85 mb-4">${artist.monthlyListeners} • ${artistTracks.length} Songs • ${artistAlbums.length} Albums</p>
+              <p class="text-xs md:text-sm text-white/85 mb-2">${artist.monthlyListeners} • ${artistTracks.length} Songs • ${artistAlbums.length} Albums</p>
+              <p class="text-xs text-white/75 max-w-2xl mb-4">${artist.bio}</p>
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                 <button onclick="if(${artistTracks.length > 0}) playTrack('${artistTracks[0]?.id}')" class="px-7 py-3 rounded-full bg-[#1DB954] text-black font-extrabold text-sm hover:scale-105 transition shadow-lg">
                   ▶ Play ${artist.name} Radio
@@ -2387,21 +3011,23 @@
           </div>
         </div>
 
-        <section class="mb-8">
-          <h2 class="text-xl font-extrabold mb-3">${artist.name} Albums & Releases</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            ${artistAlbums.map(alb => `
-              <div onclick="navigateTo('album', '${alb.id}')" class="bg-[#181818] hover:bg-[#242424] p-3.5 rounded-xl cursor-pointer transition group">
-                <div class="aspect-square w-full rounded-lg bg-gradient-to-br ${alb.gradient} flex items-center justify-center text-5xl mb-3 shadow-lg relative overflow-hidden">
-                  <img src="${alb.coverImg}" class="w-full h-full object-cover" onerror="this.remove()" />
-                  <button onclick="event.stopPropagation(); playAlbum('${alb.id}')" class="w-10 h-10 rounded-full bg-[#1DB954] text-black font-bold flex items-center justify-center shadow-xl absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition">▶</button>
+        ${artistAlbums.length > 0 ? `
+          <section class="mb-8">
+            <h2 class="text-xl font-extrabold mb-3">${artist.name} Albums & Releases</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              ${artistAlbums.map(alb => `
+                <div onclick="navigateTo('album', '${alb.id}')" class="bg-[#181818] hover:bg-[#242424] p-3.5 rounded-xl cursor-pointer transition group">
+                  <div class="aspect-square w-full rounded-lg bg-gradient-to-br ${alb.gradient} flex items-center justify-center text-5xl mb-3 shadow-lg relative overflow-hidden">
+                    <img src="${alb.coverImg}" class="w-full h-full object-cover" onerror="this.remove()" />
+                    <button onclick="event.stopPropagation(); playAlbum('${alb.id}')" class="w-10 h-10 rounded-full bg-[#1DB954] text-black font-bold flex items-center justify-center shadow-xl absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition">▶</button>
+                  </div>
+                  <h3 class="font-bold text-sm text-white truncate">${alb.title}</h3>
+                  <p class="text-xs text-[#b3b3b3]">${alb.year} • ${alb.tracks.length} tracks</p>
                 </div>
-                <h3 class="font-bold text-sm text-white truncate">${alb.title}</h3>
-                <p class="text-xs text-[#b3b3b3]">${alb.year} • ${alb.tracks.length} tracks</p>
-              </div>
-            `).join('')}
-          </div>
-        </section>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
 
         <section>
           <h2 class="text-xl font-extrabold mb-3">All ${artist.name} Songs (${artistTracks.length})</h2>
@@ -2474,15 +3100,16 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
                 ${badgeHtml}
+                ${item.youtubeId ? `<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-[#b3b3b3]">${item.youtubeId}</span>` : ''}
                 ${isRestricted ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Needs Fix / Offline MP3</span>' : ''}
-                <span class="text-[11px] text-[#b3b3b3] truncate">${item.album}</span>
+                <span class="text-[11px] text-[#b3b3b3] truncate">${item.collectionTag || item.album}</span>
               </div>
               <h4 class="font-bold text-sm ${isCurrent ? 'text-[#1DB954]' : 'text-white'} truncate">${item.title}</h4>
               <p class="text-xs text-[#b3b3b3] truncate">${item.artist} • ${formatTime(item.duration)}</p>
             </div>
             <div class="flex items-center gap-1" onclick="event.stopPropagation()">
               <button onclick="openInlineTrackFix('${item.id}')" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold" title="Swap YouTube ID or Attach Offline MP3">
-                Fix / MP3
+                Swap YT
               </button>
               <button onclick="toggleLikeTrack('${item.id}')" class="p-2 rounded-full hover:bg-white/10 ${isLiked ? 'text-[#1DB954]' : 'text-[#b3b3b3]'}" title="Save">
                 ${isLiked ? '💚' : '🤍'}
@@ -2515,12 +3142,62 @@
                 </button>
               </div>
               <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#181818] hover:bg-[#242424] border border-dashed border-white/20 cursor-pointer text-[11px] text-[#b3b3b3] hover:text-white">
-                <span>💾 Save Local .MP3 Offline for This Song</span>
+                <span>💾 Attach Local .MP3 Offline for This Song</span>
                 <span class="text-[#1DB954] font-bold">Choose File</span>
                 <input type="file" accept="audio/*" onchange="applyInlineMP3Fix('${item.id}', this.files)" class="hidden" />
               </label>
             </div>
           ` : ''}
+        </div>
+      `;
+    }
+
+    function buildDaylistHTML() {
+      const daylist = getDaylistProfile();
+      const tracks = daylist.trackIds.map(id => getTrackById(id));
+      return `
+        <div class="rounded-2xl bg-gradient-to-b ${daylist.gradient} p-6 md:p-8 mb-6 flex flex-col sm:flex-row items-center sm:items-end gap-6 shadow-xl">
+          <div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-black/35 backdrop-blur-md flex items-center justify-center text-6xl shadow-2xl flex-shrink-0">
+            🌅
+          </div>
+          <div class="text-center sm:text-left flex-1">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-white/85">TIME-AWARE DAYLIST • ${daylist.vibeTag}</span>
+            <h1 class="text-3xl md:text-5xl font-black tracking-tight mt-1 mb-2">${daylist.title}</h1>
+            <p class="text-xs md:text-sm text-white/90 mb-4">${daylist.description}</p>
+            <div class="flex items-center justify-center sm:justify-start gap-3">
+              <button onclick="state.queue = [...${JSON.stringify(daylist.trackIds)}]; playTrack('${daylist.trackIds[0]}', state.aiDjEnabled);" class="px-7 py-3 rounded-full bg-[#1DB954] text-black font-extrabold text-sm hover:scale-105 transition shadow-lg">
+                ▶ Play Daylist
+              </button>
+              <button onclick="renderMainView()" class="px-5 py-3 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/20 transition">
+                🔄 Refresh Time Window
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${tracks.map(t => buildTrackRowCard(t)).join('')}
+        </div>
+      `;
+    }
+
+    function buildDiscoverHTML() {
+      const tracks = getDiscoverWeeklyTracks();
+      return `
+        <div class="rounded-2xl bg-gradient-to-b from-emerald-600 via-teal-900 to-[#121212] p-6 md:p-8 mb-6 flex flex-col sm:flex-row items-center sm:items-end gap-6 shadow-xl">
+          <div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-black/35 flex items-center justify-center text-6xl shadow-2xl flex-shrink-0">
+            🧭
+          </div>
+          <div class="text-center sm:text-left flex-1">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">PERSONALIZED WEEKLY MIX</span>
+            <h1 class="text-3xl md:text-5xl font-black tracking-tight mt-1 mb-2">Discover Weekly</h1>
+            <p class="text-xs md:text-sm text-white/85 mb-4">Fresh deep cuts and curated selections paired with your Everytime, BTS, boy band, YUMI, and Michael Sager rotation.</p>
+            <button onclick="state.queue = ${JSON.stringify(tracks.map(t => t.id))}; playTrack('${tracks[0].id}', state.aiDjEnabled);" class="px-7 py-3 rounded-full bg-[#1DB954] text-black font-extrabold text-sm hover:scale-105 transition shadow-lg">
+              ▶ Play Discover Weekly
+            </button>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${tracks.map(t => buildTrackRowCard(t)).join('')}
         </div>
       `;
     }
@@ -2533,19 +3210,21 @@
             t.title.toLowerCase().includes(q) ||
             t.artist.toLowerCase().includes(q) ||
             t.album.toLowerCase().includes(q) ||
+            (t.collectionTag || '').toLowerCase().includes(q) ||
+            (t.youtubeId || '').toLowerCase().includes(q) ||
             t.genre.toLowerCase().includes(q)
           );
 
       return `
         <div class="mb-6">
           <div class="flex items-center justify-between mb-3">
-            <h1 class="text-2xl font-black">${q ? `Search Results for "${state.searchQuery}" (${results.length})` : 'Search Catalog & Imports'}</h1>
+            <h1 class="text-2xl font-black">${q ? `Search Results for "${state.searchQuery}" (${results.length})` : `Search Catalog & Curated YT Vault (${results.length})`}</h1>
             ${q ? `<button onclick="clearSearch()" class="text-xs text-[#1DB954] font-bold hover:underline">Reset</button>` : ''}
           </div>
           ${results.length === 0 ? `
             <div class="p-10 text-center bg-[#181818] rounded-xl">
               <p class="text-lg font-bold mb-1">No matches found for "${state.searchQuery}"</p>
-              <p class="text-xs text-[#b3b3b3]">Try Everytime, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager, or Paano.</p>
+              <p class="text-xs text-[#b3b3b3]">Try Everytime, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager, Paano, or a YouTube ID.</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2568,7 +3247,7 @@
           </div>
           <h1 class="text-2xl md:text-3xl font-black mb-2">Your Personal AI DJ</h1>
           <p class="text-sm text-[#b3b3b3] max-w-lg mb-6">
-            DJ X introduces your Everytime mix, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI (P-Pop), Michael Sager, and offline MP3 tracks with live Web Speech commentary.
+            DJ X introduces your Everytime mix, curated OST & pop tracks, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI (P-Pop), Michael Sager, and offline MP3 tracks with live Web Speech commentary.
           </p>
           <div class="w-full max-w-xl bg-black/50 border border-white/10 rounded-xl p-4 mb-6 text-left">
             <div class="flex items-center justify-between text-[11px] text-blue-400 font-bold mb-1">
@@ -2691,11 +3370,11 @@
             ${pl.emoji}
           </div>
           <div class="text-center sm:text-left flex-1">
-            <span class="text-xs font-extrabold uppercase tracking-widest text-white/80">PLAYLIST</span>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-white/80">CURATED PLAYLIST</span>
             <h1 class="text-3xl md:text-5xl font-black tracking-tight mt-1 mb-2">${pl.name}</h1>
             <p class="text-xs md:text-sm text-white/85 mb-4">${pl.subtitle} • ${tracks.length} items</p>
             <div class="flex items-center justify-center sm:justify-start gap-3">
-              <button onclick="if(${tracks.length > 0}) playTrack('${tracks[0]?.id}')" class="px-7 py-3 rounded-full bg-[#1DB954] text-black font-extrabold text-sm hover:scale-105 transition shadow-lg">
+              <button onclick="playPlaylistCollection('${pl.id}')" class="px-7 py-3 rounded-full bg-[#1DB954] text-black font-extrabold text-sm hover:scale-105 transition shadow-lg">
                 ▶ Play All
               </button>
               <button onclick="toggleAIDJ(true)" class="px-5 py-3 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/20 transition">
@@ -2712,7 +3391,7 @@
     }
 
     /*************************************************************************
-     * 11. RIGHT PANEL & PLAYER BAR UPDATES
+     * 12. RIGHT PANEL & PLAYER BAR UPDATES
      *************************************************************************/
     function renderRightPanel() {
       const body = document.getElementById('right-panel-body');
@@ -2727,7 +3406,7 @@
                 <h3 class="text-lg font-black text-white leading-tight truncate">${track.title}</h3>
                 <p class="text-xs text-[#b3b3b3] mt-0.5 truncate">${track.artist} • ${track.album}</p>
                 <p class="text-[10px] font-bold mt-1 ${isOfflineSaved ? 'text-emerald-400' : 'text-red-300'}">
-                  ${isOfflineSaved ? '💾 Available Offline (MP3 Saved)' : '🌐 Online YouTube Stream (or attach Offline MP3)'}
+                  ${isOfflineSaved ? '💾 Available Offline (MP3 Saved)' : `🌐 Online YouTube Stream (${track.youtubeId || 'YT'})`}
                 </p>
               </div>
               <button onclick="toggleLikeCurrentTrack()" class="text-xl flex-shrink-0">
@@ -2826,13 +3505,13 @@
 
     function updateUI() {
       renderRightPanel();
-      if (['home', 'artist', 'album', 'aidj', 'playlist'].includes(state.currentView)) {
+      if (['home', 'artist', 'album', 'aidj', 'daylist', 'discover', 'playlist'].includes(state.currentView)) {
         renderMainView();
       }
     }
 
     /*************************************************************************
-     * 12. SPOTIFY CONNECT & WRAPPED 2026 MODAL
+     * 13. SPOTIFY CONNECT & WRAPPED 2026 MODAL
      *************************************************************************/
     function toggleConnectMenu() {
       const popup = document.getElementById('connect-popup');
@@ -2869,8 +3548,8 @@
     }
 
     const WRAPPED_SLIDES = [
-      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming Everytime Mix, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager & Offline MP3s.', highlight: '🏆 Top 2% Global Listener' },
-      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTISTS & GROUPS', title: 'BTS, Boy Bands & P-Pop', subtitle: 'From Everytime and Dynamite to I Want It That Way, No Matter What, and Paano Ko Sasabihin.', highlight: '🎶 All-Time Favorite Mix' },
+      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming Everytime Mix, Curated OST & Pop Vaults, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager & Offline MP3s.', highlight: '🏆 Top 2% Global Listener' },
+      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTISTS & COLLECTIONS', title: 'Everytime, BTS, Boy Bands & P-Pop', subtitle: 'From Everytime and Dynamite to I Want It That Way, No Matter What, YUMI, and Paano Ko Sasabihin.', highlight: '🎶 All-Time Favorite Mix' },
       { bg: 'from-[#1DB954] via-emerald-900 to-black', tag: 'GLOBAL MILESTONE', title: '300M+ Paid Subscribers', subtitle: 'Spotify crossed 300 million paying Premium subscribers and 600M+ MAUs in 2026.', highlight: '🌍 Stockholm 2006 → Global 2026' }
     ];
 
@@ -2902,7 +3581,7 @@
 
     function playWrappedTopTrack() {
       closeWrappedModal();
-      playTrack('ytmix-everytime', true);
+      playTrack('ytc-01-everytime', true);
     }
 
     function renderWrappedSlide() {
@@ -2931,7 +3610,7 @@
     }
 
     /*************************************************************************
-     * 13. UTILITIES & BOOTSTRAP
+     * 14. UTILITIES & BOOTSTRAP
      *************************************************************************/
     function formatTime(sec) {
       const s = Math.floor(sec || 0);
