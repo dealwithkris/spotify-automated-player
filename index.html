@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spotify 2026 — Web Player: BTS, Boy Bands, P-Pop, YouTube & Offline MP3</title>
+  <title>Spotify 2026 — Web Player: BTS, Boy Bands, P-Pop, Everytime Mix, YouTube & Offline MP3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,7 +249,7 @@
             <input
               id="global-search-input"
               type="text"
-              placeholder="Search BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager..."
+              placeholder="Search BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager, Everytime..."
               oninput="handleSearchInput(this.value)"
               onfocus="if(state.currentView !== 'search' && this.value.trim() !== '') navigateTo('search')"
               class="w-full bg-[#242424] hover:bg-[#2a2a2a] focus:bg-[#2a2a2a] text-sm text-white placeholder-[#b3b3b3] pl-10 pr-8 py-2 rounded-full outline-none border border-transparent focus:border-white/30 transition"
@@ -303,7 +303,7 @@
       <div id="view-content" class="px-4 md:px-6 pb-10 flex-1"></div>
     </main>
 
-    <!-- RIGHT PANEL (Visible Unblocked Media Stage + Now Playing / Queue / AI DJ) -->
+    <!-- RIGHT PANEL (Visible Unblocked Media Stage + Now Playing / Queue) -->
     <aside id="right-sidebar" class="w-72 xl:w-80 flex-shrink-0 bg-[#121212] rounded-xl flex flex-col overflow-hidden">
       <div id="persistent-media-stage" class="p-3 pb-0">
         <div class="flex items-center justify-between mb-1.5 px-0.5">
@@ -525,7 +525,7 @@
               <input
                 id="yt-import-url"
                 type="text"
-                placeholder="https://www.youtube.com/watch?v=gdZLi9oWNZg"
+                placeholder="https://www.youtube.com/watch?v=Vj-JE5IbdCw"
                 oninput="autoDetectYouTubeMeta(this.value)"
                 class="flex-1 bg-[#242424] text-sm text-white placeholder-[#727272] px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]"
               />
@@ -538,11 +538,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-semibold text-[#b3b3b3] mb-1">Song Title</label>
-              <input id="yt-import-title" type="text" placeholder="e.g. Spring Day" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
+              <input id="yt-import-title" type="text" placeholder="e.g. Everytime" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-[#b3b3b3] mb-1">Artist</label>
-              <input id="yt-import-artist" type="text" placeholder="e.g. BTS" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
+              <input id="yt-import-artist" type="text" placeholder="e.g. CHEN & Punch" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
             </div>
           </div>
 
@@ -711,7 +711,8 @@
 
     /*************************************************************************
      * 2. DISCOGRAPHY CATALOG: BTS, BACKSTREET BOYS, NSYNC, BOYZONE,
-     *    YUMI (P-POP), AND MICHAEL SAGER (BGYO REMOVED)
+     *    YUMI (P-POP), MICHAEL SAGER & YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw)
+     *    (BGYO COMPLETELY REMOVED)
      *************************************************************************/
     const ARTISTS = {
       BTS: {
@@ -773,10 +774,31 @@
         avatarEmoji: '🎶',
         avatarImg: 'https://i.ytimg.com/vi/xEeFrLSkMm8/hqdefault.jpg',
         bio: 'Michael Sager delivers heartfelt Pinoy pop/R&B romance tracks including Paano Ba Sasabihin (Paano Ko Sasabihin) and May Gusto Na \'Ko Sa\'yo.'
+      },
+      YTRADIO: {
+        key: 'YTRADIO',
+        name: 'YT Radio: Everytime Mix',
+        verified: true,
+        monthlyListeners: 'Playlist RDVj-JE5IbdCw Radio',
+        bannerGradient: 'from-indigo-600 via-violet-950 to-[#121212]',
+        avatarEmoji: '📻',
+        avatarImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
+        bio: 'Curated studio collection seeded from YouTube mix RDVj-JE5IbdCw featuring CHEN & Punch — Everytime and OST radio favorites.'
       }
     };
 
     const ALBUMS = [
+      {
+        id: 'alb-yt-everytime-mix',
+        artistKey: 'YTRADIO',
+        artist: 'YT Radio: Everytime Mix',
+        title: 'Everytime Radio Mix (RDVj-JE5IbdCw)',
+        year: 'OST Mix',
+        coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg',
+        emoji: '📻',
+        gradient: 'from-indigo-600 via-violet-900 to-black',
+        tracks: ['ytmix-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytmix-sayit']
+      },
       {
         id: 'alb-bts-proof',
         artistKey: 'BTS',
@@ -890,6 +912,14 @@
     ];
 
     const DEFAULT_CATALOG = [
+      // YT RADIO EVERYTIME MIX (RDVj-JE5IbdCw) & COMPANION OST RADIO TRACKS
+      { id: 'ytmix-everytime', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'Everytime (Descendants of the Sun OST)', artist: 'CHEN & Punch', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Pop', duration: 211, coverImg: 'https://i.ytimg.com/vi/Vj-JE5IbdCw/hqdefault.jpg', coverEmoji: '📻', gradient: 'from-indigo-600 via-violet-900 to-black', djIntro: "From your YouTube Everytime radio mix, here is CHEN and Punch with Everytime!" },
+      { id: 'ytmix-always', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'Always (OST Radio Selection)', artist: 'Yoon Mi Rae', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 206, coverEmoji: '💫', gradient: 'from-blue-600 via-indigo-950 to-black', djIntro: "Continuing the OST radio vibe with Yoon Mi Rae — Always." },
+      { id: 'ytmix-thislove', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'This Love (OST Radio Selection)', artist: 'Davichi', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 228, coverEmoji: '🤍', gradient: 'from-violet-600 via-purple-950 to-black', djIntro: "Davichi's This Love keeps the Everytime radio mix going." },
+      { id: 'ytmix-youaremyeverything', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'You Are My Everything (OST Radio Selection)', artist: 'Gummy', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST Ballad', duration: 240, coverEmoji: '🌙', gradient: 'from-sky-600 via-indigo-950 to-black', djIntro: "Gummy with You Are My Everything in the radio rotation." },
+      { id: 'ytmix-onceagain', source: 'youtube', youtubeId: 'Vj-JE5IbdCw', fallbackYtId: 'Evse2rY8B8Q', type: 'music', artistKey: 'YTRADIO', title: 'Once Again (OST Radio Selection)', artist: 'Mad Clown, Kim Na Young', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'OST Hip-Hop Ballad', duration: 235, coverEmoji: '🎧', gradient: 'from-purple-600 via-slate-900 to-black', djIntro: "Mad Clown and Kim Na Young on Once Again." },
+      { id: 'ytmix-sayit', source: 'youtube', youtubeId: 'Evse2rY8B8Q', fallbackYtId: 'Vj-JE5IbdCw', type: 'music', artistKey: 'YTRADIO', title: 'Say It! What Are You Doing? (OST Radio Selection)', artist: 'K.Will', album: 'Everytime Radio Mix (RDVj-JE5IbdCw)', genre: 'K-Drama OST', duration: 215, coverEmoji: '🎵', gradient: 'from-indigo-700 via-slate-900 to-black', djIntro: "K.Will with Say It! What Are You Doing? from the radio mix." },
+
       // BTS CATALOG
       { id: 'bts-dynamite', source: 'youtube', youtubeId: 'gdZLi9oWNZg', fallbackYtId: 'BV2FdDmGiW0', type: 'music', artistKey: 'BTS', title: 'Dynamite', artist: 'BTS', album: 'BE / Proof', genre: 'K-Pop Disco', duration: 223, coverEmoji: '🧨', gradient: 'from-pink-500 via-purple-700 to-indigo-900', djIntro: "Turning up the energy with BTS's record-shattering global smash hit, Dynamite!" },
       { id: 'bts-butter', source: 'youtube', youtubeId: 'WMweEpGlu_U', fallbackYtId: 'OOMxU9f1F28', type: 'music', artistKey: 'BTS', title: 'Butter', artist: 'BTS', album: 'Proof', genre: 'K-Pop Dance', duration: 182, coverEmoji: '🧈', gradient: 'from-yellow-400 via-amber-600 to-neutral-900', djIntro: "Smooth like butter—here comes BTS with one of their biggest summer anthems." },
@@ -963,9 +993,9 @@
     let CATALOG = loadCatalogFromStorage();
 
     const BLEND_FRIENDS = [
-      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS, Backstreet Boys & NSYNC', sharedTracks: ['bts-dynamite', 'bsb-iwantitthatway', 'nsync-tearinupmyheart', 'bts-butter'] },
+      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS, Everytime OST Mix & Backstreet Boys', sharedTracks: ['bts-dynamite', 'ytmix-everytime', 'bsb-iwantitthatway', 'bts-butter'] },
       { id: 'maya', name: 'Maya Lin', avatar: '🇵🇭', match: 94, color: 'from-rose-500 to-amber-600', vibe: 'YUMI (P-Pop), Michael Sager & Boyzone', sharedTracks: ['yumi-thisisourtime', 'ms-paanokosasabihin', 'ms-maygustonako', 'bz-nomatterwhat'] },
-      { id: 'sam', name: 'Samira Patel', avatar: '🔥', match: 91, color: 'from-emerald-500 to-indigo-600', vibe: 'Boyzone, NSYNC & BTS Classics', sharedTracks: ['bz-everydayiloveyou', 'nsync-itsgonnabeme', 'bts-springday', 'bsb-everybody'] }
+      { id: 'sam', name: 'Samira Patel', avatar: '📻', match: 91, color: 'from-indigo-600 to-emerald-600', vibe: 'Everytime Mix (RDVj-JE5IbdCw), NSYNC & BTS', sharedTracks: ['ytmix-everytime', 'ytmix-always', 'nsync-itsgonnabeme', 'bts-springday'] }
     ];
 
     const CONNECT_DEVICES = [
@@ -981,8 +1011,8 @@
     const state = {
       currentView: 'home',
       selectedArtistKey: 'BTS',
-      selectedAlbumId: 'alb-bts-proof',
-      selectedPlaylistId: 'pl-bts',
+      selectedAlbumId: 'alb-yt-everytime-mix',
+      selectedPlaylistId: 'pl-everytime-mix',
       homeFilter: 'all',
       libraryFilter: 'all',
       rightTab: 'nowplaying',
@@ -992,11 +1022,11 @@
       offlineMode: false,
 
       // Playback State
-      currentTrackId: 'bts-dynamite',
+      currentTrackId: 'ytmix-everytime',
       userIntendedPlaying: false,
       isPlaying: false,
       currentTime: 0,
-      duration: 223,
+      duration: 211,
       volume: 0.85,
       isMuted: false,
       shuffle: false,
@@ -1015,7 +1045,7 @@
       // Automated Features State
       aiDjEnabled: false,
       aiDjSpeaking: false,
-      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your BTS, boy band, P-Pop, and offline MP3 tracks with live commentary.",
+      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your Everytime mix, BTS, boy band, P-Pop, and offline MP3 tracks with live commentary.",
       selectedBlendFriendId: 'alex',
       jamActive: true,
       jamParticipants: [
@@ -1024,11 +1054,19 @@
         { name: 'Alex', emoji: '💜', color: 'text-purple-400' }
       ],
       queue: [
-        'bts-dynamite', 'bsb-iwantitthatway', 'nsync-tearinupmyheart', 'bz-nomatterwhat',
-        'yumi-thisisourtime', 'ms-paanokosasabihin', 'ms-maygustonako', 'bts-butter'
+        'ytmix-everytime', 'ytmix-always', 'bts-dynamite', 'bsb-iwantitthatway',
+        'nsync-tearinupmyheart', 'bz-nomatterwhat', 'yumi-thisisourtime', 'ms-paanokosasabihin'
       ],
-      likedIds: new Set(['bts-dynamite', 'bsb-iwantitthatway', 'bz-nomatterwhat', 'ms-paanokosasabihin']),
+      likedIds: new Set(['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'ms-paanokosasabihin']),
       playlists: [
+        {
+          id: 'pl-everytime-mix',
+          name: 'YT Radio: Everytime Mix (RDVj-JE5IbdCw)',
+          subtitle: 'CHEN & Punch — Everytime + OST Radio Mix',
+          emoji: '📻',
+          gradient: 'from-indigo-600 via-violet-800 to-black',
+          tracks: ['ytmix-everytime', 'ytmix-always', 'ytmix-thislove', 'ytmix-youaremyeverything', 'ytmix-onceagain', 'ytmix-sayit']
+        },
         {
           id: 'pl-bts',
           name: 'This Is BTS',
@@ -1059,7 +1097,7 @@
           subtitle: '4 saved tracks',
           emoji: '💚',
           gradient: 'from-violet-600 to-indigo-900',
-          tracks: ['bts-dynamite', 'bsb-iwantitthatway', 'bz-nomatterwhat', 'ms-paanokosasabihin']
+          tracks: ['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'ms-paanokosasabihin']
         }
       ],
       wrappedSlide: 0
@@ -1129,7 +1167,7 @@
           this.ytPlayer = new YT.Player('youtube-iframe-target', {
             height: '100%',
             width: '100%',
-            videoId: 'gdZLi9oWNZg',
+            videoId: 'Vj-JE5IbdCw',
             playerVars,
             events: {
               onReady: () => {
@@ -1309,9 +1347,7 @@
         this.triedFallbackForCurrent = false;
 
         const mp3Overlay = document.getElementById('mp3-visual-overlay');
-        const hasOfflineFile = offlineStore.hasOffline(track.id) || Boolean(track.audioUrl);
 
-        // Prefer offline MP3 if Offline Mode is ON or if the track is an MP3 / saved offline
         if (state.offlineMode || track.source === 'mp3' || offlineStore.hasOffline(track.id)) {
           if (this.ytReady && this.ytPlayer && this.ytPlayer.pauseVideo) {
             this.ytPlayer.pauseVideo();
@@ -1355,7 +1391,6 @@
           return;
         }
 
-        // Online YouTube stream
         this.activeMode = 'youtube';
         if (mp3Overlay) mp3Overlay.classList.add('hidden');
         this.mp3Audio.pause();
@@ -2136,7 +2171,7 @@
         subtitle: 'Custom Playlist • 4 tracks',
         emoji: '🎶',
         gradient: 'from-cyan-600 to-blue-900',
-        tracks: ['bts-dynamite', 'bsb-iwantitthatway', 'bz-nomatterwhat', 'yumi-thisisourtime']
+        tracks: ['ytmix-everytime', 'bts-dynamite', 'bsb-iwantitthatway', 'yumi-thisisourtime']
       };
       state.playlists.unshift(newPl);
       renderSidebarLibrary();
@@ -2152,7 +2187,7 @@
         Object.values(ARTISTS).forEach(art => {
           items.push({
             title: art.name,
-            subtitle: 'Verified Artist • Discography',
+            subtitle: 'Verified Collection • Discography',
             emoji: art.avatarEmoji,
             img: art.avatarImg,
             gradient: art.bannerGradient,
@@ -2231,6 +2266,7 @@
       const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
 
       let filteredCatalog = CATALOG;
+      if (state.homeFilter === 'YTRADIO') filteredCatalog = CATALOG.filter(t => t.artistKey === 'YTRADIO');
       if (state.homeFilter === 'BTS') filteredCatalog = CATALOG.filter(t => t.artistKey === 'BTS');
       if (state.homeFilter === 'BOYBANDS') filteredCatalog = CATALOG.filter(t => ['BSB', 'NSYNC', 'BOYZONE'].includes(t.artistKey));
       if (state.homeFilter === 'PPOP') filteredCatalog = CATALOG.filter(t => ['YUMI', 'MSAGER'].includes(t.artistKey));
@@ -2240,6 +2276,7 @@
         <div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1">
           ${[
             { id: 'all', label: 'All Music' },
+            { id: 'YTRADIO', label: '📻 Everytime Mix (RDVj-JE5IbdCw)' },
             { id: 'BTS', label: '💜 BTS' },
             { id: 'BOYBANDS', label: '🎤 Backstreet Boys, NSYNC & Boyzone' },
             { id: 'PPOP', label: '🇵🇭 YUMI & Michael Sager' },
@@ -2276,7 +2313,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-xl font-extrabold tracking-tight">Featured Albums & Collections</h2>
-              <p class="text-xs text-[#b3b3b3]">BTS, Backstreet Boys, NSYNC, Boyzone, YUMI (P-Pop) & Michael Sager</p>
+              <p class="text-xs text-[#b3b3b3]">Everytime Radio Mix (RDVj-JE5IbdCw), BTS, Backstreet Boys, NSYNC, Boyzone, YUMI & Michael Sager</p>
             </div>
           </div>
 
@@ -2334,7 +2371,7 @@
             <div class="text-center sm:text-left flex-1">
               <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
                 <span class="w-5 h-5 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center font-black">✓</span>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-white/90">Verified Artist</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-white/90">Verified Collection</span>
               </div>
               <h1 class="text-4xl md:text-6xl font-black tracking-tight text-white mb-2">${artist.name}</h1>
               <p class="text-xs md:text-sm text-white/85 mb-4">${artist.monthlyListeners} • ${artistTracks.length} Songs • ${artistAlbums.length} Albums</p>
@@ -2508,7 +2545,7 @@
           ${results.length === 0 ? `
             <div class="p-10 text-center bg-[#181818] rounded-xl">
               <p class="text-lg font-bold mb-1">No matches found for "${state.searchQuery}"</p>
-              <p class="text-xs text-[#b3b3b3]">Try BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager, or Paano.</p>
+              <p class="text-xs text-[#b3b3b3]">Try Everytime, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager, or Paano.</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2531,7 +2568,7 @@
           </div>
           <h1 class="text-2xl md:text-3xl font-black mb-2">Your Personal AI DJ</h1>
           <p class="text-sm text-[#b3b3b3] max-w-lg mb-6">
-            DJ X introduces your BTS, Backstreet Boys, NSYNC, Boyzone, YUMI (P-Pop), Michael Sager, and offline MP3 tracks with live Web Speech commentary.
+            DJ X introduces your Everytime mix, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI (P-Pop), Michael Sager, and offline MP3 tracks with live Web Speech commentary.
           </p>
           <div class="w-full max-w-xl bg-black/50 border border-white/10 rounded-xl p-4 mb-6 text-left">
             <div class="flex items-center justify-between text-[11px] text-blue-400 font-bold mb-1">
@@ -2832,8 +2869,8 @@
     }
 
     const WRAPPED_SLIDES = [
-      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager & Offline MP3s.', highlight: '🏆 Top 2% Global Listener' },
-      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTISTS & GROUPS', title: 'BTS, Boy Bands & P-Pop', subtitle: 'From Dynamite and I Want It That Way to No Matter What and Paano Ko Sasabihin.', highlight: '🎶 All-Time Favorite Mix' },
+      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming Everytime Mix, BTS, Backstreet Boys, NSYNC, Boyzone, YUMI, Michael Sager & Offline MP3s.', highlight: '🏆 Top 2% Global Listener' },
+      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTISTS & GROUPS', title: 'BTS, Boy Bands & P-Pop', subtitle: 'From Everytime and Dynamite to I Want It That Way, No Matter What, and Paano Ko Sasabihin.', highlight: '🎶 All-Time Favorite Mix' },
       { bg: 'from-[#1DB954] via-emerald-900 to-black', tag: 'GLOBAL MILESTONE', title: '300M+ Paid Subscribers', subtitle: 'Spotify crossed 300 million paying Premium subscribers and 600M+ MAUs in 2026.', highlight: '🌍 Stockholm 2006 → Global 2026' }
     ];
 
@@ -2865,7 +2902,7 @@
 
     function playWrappedTopTrack() {
       closeWrappedModal();
-      playTrack('bts-dynamite', true);
+      playTrack('ytmix-everytime', true);
     }
 
     function renderWrappedSlide() {
