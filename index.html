@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spotify 2026 — Web Player: BTS, BGYO, YouTube & MP3</title>
+  <title>Spotify 2026 — Web Player: BTS, YouTube & MP3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -253,7 +253,7 @@
             <input
               id="global-search-input"
               type="text"
-              placeholder="Search BTS, BGYO, albums, YouTube or MP3..."
+              placeholder="Search BTS, albums, YouTube or MP3..."
               oninput="handleSearchInput(this.value)"
               onfocus="if(state.currentView !== 'search' && this.value.trim() !== '') navigateTo('search')"
               class="w-full bg-[#242424] hover:bg-[#2a2a2a] focus:bg-[#2a2a2a] text-sm text-white placeholder-[#b3b3b3] pl-10 pr-8 py-2 rounded-full outline-none border border-transparent focus:border-white/30 transition"
@@ -327,11 +327,26 @@
         </div>
         <!-- Non-skipping Playback Status / Error Notice -->
         <div id="playback-status-banner" class="hidden mt-2 p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs">
-          <p id="playback-status-text" class="text-amber-200 font-semibold mb-2"></p>
-          <div class="flex items-center gap-2">
+          <p id="playback-status-text" class="text-amber-200 font-semibold mb-1.5"></p>
+          <p class="text-[10px] text-amber-100/80 mb-2 leading-snug">
+            Often caused by label embed restrictions (<code>embeddable = false</code>), region locks, or expired MP3 blob URLs. Fix in-place below without skipping:
+          </p>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
             <button onclick="retryCurrentTrack()" class="px-2.5 py-1 rounded bg-white text-black font-bold text-[11px]">Retry</button>
-            <button onclick="nextTrack()" class="px-2.5 py-1 rounded bg-[#1DB954] text-black font-bold text-[11px]">Try Next Track</button>
-            <a id="open-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#242424] text-white font-bold text-[11px] hover:bg-[#2a2a2a]">Open on YouTube</a>
+            <button onclick="openInlineTrackFix(getCurrentTrack().id)" class="px-2.5 py-1 rounded bg-[#1DB954] text-black font-bold text-[11px]">Swap YT ID / Attach MP3</button>
+            <a id="open-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#242424] text-white font-bold text-[11px] hover:bg-[#2a2a2a]">YouTube.com</a>
+          </div>
+          <!-- Inline Quick-Fix Drawer inside Status Banner -->
+          <div id="banner-inline-fix-panel" class="hidden pt-2 border-t border-amber-400/25 space-y-2">
+            <div class="flex gap-1.5">
+              <input id="banner-fix-yt-input" type="text" placeholder="Paste working YouTube URL or 11-char ID..." class="flex-1 bg-black/60 text-white text-[11px] px-2 py-1.5 rounded border border-white/15 outline-none focus:border-[#1DB954]" />
+              <button onclick="applyBannerYouTubeFix()" class="px-2.5 py-1 rounded bg-[#1DB954] text-black font-extrabold text-[11px]">Save & Play</button>
+            </div>
+            <label class="flex items-center justify-between gap-2 bg-black/40 hover:bg-black/60 px-2.5 py-1.5 rounded border border-dashed border-white/20 cursor-pointer text-[11px] text-white font-semibold">
+              <span>🎵 Attach Local .MP3 File for This Song</span>
+              <span class="text-[#1DB954] font-bold">Browse</span>
+              <input type="file" accept="audio/*" onchange="applyBannerMP3Fix(this.files)" class="hidden" />
+            </label>
           </div>
         </div>
       </div>
@@ -366,9 +381,9 @@
       <span class="text-sm">💜</span>
       BTS
     </button>
-    <button onclick="navigateTo('artist', 'BGYO')" class="flex flex-col items-center gap-0.5 hover:text-white">
-      <span class="text-sm">🇵🇭</span>
-      BGYO
+    <button onclick="navigateTo('aidj')" class="flex flex-col items-center gap-0.5 hover:text-white">
+      <span class="text-sm">🎙️</span>
+      AI DJ
     </button>
   </div>
 
@@ -525,7 +540,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-[#b3b3b3] mb-1">Artist</label>
-              <input id="yt-import-artist" type="text" placeholder="e.g. BTS or BGYO" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
+              <input id="yt-import-artist" type="text" placeholder="e.g. BTS" class="w-full bg-[#242424] text-sm text-white px-3 py-2 rounded-lg outline-none border border-white/10 focus:border-[#1DB954]" />
             </div>
           </div>
 
@@ -594,7 +609,7 @@
 
   <script>
     /*************************************************************************
-     * 1. REAL DISCOGRAPHY CATALOG: BTS & BGYO
+     * 1. REAL DISCOGRAPHY CATALOG: BTS & NON-BGYO TRACKS
      *************************************************************************/
     const ARTISTS = {
       BTS: {
@@ -606,16 +621,6 @@
         avatarEmoji: '💜',
         avatarImg: 'https://i.ytimg.com/vi/gdZLi9oWNZg/hqdefault.jpg',
         bio: 'BTS (Bangtan Sonyeondan) is a South Korean pop powerhouse renowned for record-breaking global hits, self-produced albums, and stadium-filling artistry.'
-      },
-      BGYO: {
-        key: 'BGYO',
-        name: 'BGYO',
-        verified: true,
-        monthlyListeners: '3,412,680 monthly listeners',
-        bannerGradient: 'from-amber-600 via-rose-800 to-[#121212]',
-        avatarEmoji: '🇵🇭',
-        avatarImg: 'https://i.ytimg.com/vi/52y_G6m1H8o/hqdefault.jpg',
-        bio: 'BGYO — the Aces of P-Pop — consisting of Gelo, Akira, JL, Mikki, and Nate, delivering high-energy vocal harmonies, choreography, and Filipino pride worldwide.'
       }
     };
 
@@ -674,40 +679,60 @@
         emoji: '🪽',
         gradient: 'from-emerald-600 via-teal-900 to-black',
         tracks: ['bts-bst', 'bts-springday', 'bts-fire', 'bts-saveme', 'bts-dope', 'bts-ineedu']
-      },
-      {
-        id: 'alb-bgyo-thelight',
-        artistKey: 'BGYO',
-        artist: 'BGYO',
-        title: 'The Light (Debut Album)',
-        year: '2021',
-        coverImg: 'https://i.ytimg.com/vi/52y_G6m1H8o/hqdefault.jpg',
-        emoji: '✨',
-        gradient: 'from-amber-500 via-orange-700 to-stone-950',
-        tracks: ['bgyo-thelight', 'bgyo-hesintoher', 'bgyo-whenimwithyou', 'bgyo-kundiman', 'bgyo-sabay', 'bgyo-kulay']
-      },
-      {
-        id: 'alb-bgyo-beus',
-        artistKey: 'BGYO',
-        artist: 'BGYO',
-        title: 'Be Us',
-        year: '2022',
-        coverImg: 'https://i.ytimg.com/vi/6M9p_5R8V9A/hqdefault.jpg',
-        emoji: '🔥',
-        gradient: 'from-rose-600 via-red-900 to-neutral-950',
-        tracks: ['bgyo-tumitigil', 'bgyo-magnet', 'bgyo-pngnp', 'bgyo-besttime', 'bgyo-extraordinary']
-      },
-      {
-        id: 'alb-bgyo-singles',
-        artistKey: 'BGYO',
-        artist: 'BGYO',
-        title: 'Patintero & 2024–2026 Era Singles',
-        year: '2026',
-        coverImg: 'https://i.ytimg.com/vi/4S_zF3l_X9E/hqdefault.jpg',
-        emoji: '⚡',
-        gradient: 'from-cyan-500 via-blue-800 to-slate-950',
-        tracks: ['bgyo-patintero', 'bgyo-gigil', 'bgyo-trash', 'bgyo-bulalakaw', 'bgyo-feelgood']
       }
+    ];
+
+    const DEFAULT_CATALOG = [
+      // BTS CATALOG
+      { id: 'bts-dynamite', source: 'youtube', youtubeId: 'gdZLi9oWNZg', fallbackYtId: 'BV2FdDmGiW0', type: 'music', artistKey: 'BTS', title: 'Dynamite', artist: 'BTS', album: 'BE / Proof', genre: 'K-Pop Disco', duration: 223, coverEmoji: '🧨', gradient: 'from-pink-500 via-purple-700 to-indigo-900', djIntro: "Turning up the energy with BTS's record-shattering global smash hit, Dynamite!" },
+      { id: 'bts-butter', source: 'youtube', youtubeId: 'WMweEpGlu_U', fallbackYtId: 'OOMxU9f1F28', type: 'music', artistKey: 'BTS', title: 'Butter', artist: 'BTS', album: 'Proof', genre: 'K-Pop Dance', duration: 182, coverEmoji: '🧈', gradient: 'from-yellow-400 via-amber-600 to-neutral-900', djIntro: "Smooth like butter—here comes BTS with one of their biggest summer anthems." },
+      { id: 'bts-ptd', source: 'youtube', youtubeId: 'CuklIb9d3fI', fallbackYtId: 'a507x27579E', type: 'music', artistKey: 'BTS', title: 'Permission to Dance', artist: 'BTS', album: 'Butter / PTD Single', genre: 'K-Pop Pop', duration: 215, coverEmoji: '🕺', gradient: 'from-orange-500 via-amber-700 to-stone-900', djIntro: "No need to talk the talk, just walk the walk—BTS with Permission to Dance." },
+      { id: 'bts-yettocome', source: 'youtube', youtubeId: 'kXpOEzNZ8hQ', fallbackYtId: '62E_xyj_oDA', type: 'music', artistKey: 'BTS', title: 'Yet To Come (The Most Beautiful Moment)', artist: 'BTS', album: 'Proof', genre: 'K-Pop Ballad', duration: 239, coverEmoji: '🏜️', gradient: 'from-amber-600 via-stone-800 to-black', djIntro: "Celebrating a decade of BTS—their best moment is still Yet To Come." },
+      { id: 'bts-boywithluv', source: 'youtube', youtubeId: 'XsX3ATc3FbA', fallbackYtId: '8_vC1tL10uQ', type: 'music', artistKey: 'BTS', title: 'Boy With Luv (feat. Halsey)', artist: 'BTS, Halsey', album: 'Map of the Soul: 7', genre: 'K-Pop Funk', duration: 252, coverEmoji: '🌸', gradient: 'from-pink-400 via-rose-600 to-purple-900', djIntro: "Up next, pure joy and pink neon vibes: BTS and Halsey with Boy With Luv." },
+      { id: 'bts-springday', source: 'youtube', youtubeId: 'xEeFrLSkMm8', fallbackYtId: 'jjskoRh8GTE', type: 'music', artistKey: 'BTS', title: 'Spring Day', artist: 'BTS', album: 'You Never Walk Alone', genre: 'K-Pop Alternative', duration: 328, coverEmoji: '❄️', gradient: 'from-sky-500 via-blue-800 to-slate-950', djIntro: "The eternal queen of Korean charts—here is BTS's emotional masterpiece, Spring Day." },
+      { id: 'bts-fakelove', source: 'youtube', youtubeId: '7C2z4GqqS5E', fallbackYtId: 'n_R0-Y3817Q', type: 'music', artistKey: 'BTS', title: 'FAKE LOVE', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'Emo Hip-Hop', duration: 318, coverEmoji: '🖤', gradient: 'from-zinc-700 via-neutral-900 to-black', djIntro: "Turning up the drama and intensity with BTS — FAKE LOVE." },
+      { id: 'bts-idol', source: 'youtube', youtubeId: 'pBuZEGYXA6E', fallbackYtId: 'K1scjjbfNsk', type: 'music', artistKey: 'BTS', title: 'IDOL', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'K-Pop Festival', duration: 231, coverEmoji: '🐯', gradient: 'from-fuchsia-600 via-amber-600 to-indigo-950', djIntro: "You can't stop me lovin' myself! High-voltage energy on BTS's IDOL." },
+      { id: 'bts-dna', source: 'youtube', youtubeId: 'MBdVXkSdhwU', fallbackYtId: 'F-8_v76z4nQ', type: 'music', artistKey: 'BTS', title: 'DNA', artist: 'BTS', album: 'Love Yourself 結 \'Answer\'', genre: 'EDM Pop', duration: 255, coverEmoji: '🧬', gradient: 'from-cyan-500 via-purple-700 to-slate-950', djIntro: "That iconic whistle intro can only mean one thing—BTS with DNA." },
+      { id: 'bts-bst', source: 'youtube', youtubeId: 'hmE9f-TEutc', fallbackYtId: '6pA_Tou-DPI', type: 'music', artistKey: 'BTS', title: 'Blood Sweat & Tears', artist: 'BTS', album: 'WINGS', genre: 'Moombahton Trap', duration: 363, coverEmoji: '🍷', gradient: 'from-emerald-700 via-purple-900 to-black', djIntro: "Stepping into the WINGS era with BTS's iconic Blood Sweat & Tears." },
+      { id: 'bts-micdrop', source: 'youtube', youtubeId: 'kTlv5_Bs8aw', fallbackYtId: 'L229QDxDakU', type: 'music', artistKey: 'BTS', title: 'MIC Drop (Steve Aoki Remix)', artist: 'BTS, Steve Aoki', album: 'Love Yourself 結 \'Answer\'', genre: 'Hip-Hop Trap', duration: 274, coverEmoji: '🎤', gradient: 'from-red-600 via-zinc-900 to-black', djIntro: "Did you see my bag? Turn the bass all the way up for BTS and Steve Aoki on MIC Drop!" },
+      { id: 'bts-runbts', source: 'youtube', youtubeId: 'aqW4xBY0MXU', fallbackYtId: 'ss1X128s5eU', type: 'music', artistKey: 'BTS', title: 'Run BTS', artist: 'BTS', album: 'Proof', genre: 'K-Pop Rock/Hip-Hop', duration: 205, coverEmoji: '🏃', gradient: 'from-red-700 via-neutral-900 to-black', djIntro: "Pure choreography firepower—here is Run BTS from the Proof anthology!" },
+      { id: 'bts-blackswan', source: 'youtube', youtubeId: '0lapF4DQPKQ', fallbackYtId: 'vGbuUFRdYqU', type: 'music', artistKey: 'BTS', title: 'Black Swan', artist: 'BTS', album: 'Map of the Soul: 7', genre: 'Orchestral Trap', duration: 217, coverEmoji: '🦢', gradient: 'from-slate-700 via-indigo-950 to-black', djIntro: "Orchestral strings meet cloud rap on BTS's artistic triumph, Black Swan." },
+      { id: 'bts-lifegoeson', source: 'youtube', youtubeId: '-5q5mZbe3V8', fallbackYtId: 'RvcP6V4h_q4', type: 'music', artistKey: 'BTS', title: 'Life Goes On', artist: 'BTS', album: 'BE', genre: 'Alternative Hip-Hop', duration: 230, coverEmoji: '🌿', gradient: 'from-teal-600 via-slate-800 to-neutral-950', djIntro: "A comforting acoustic melody from BTS—Life Goes On." },
+      { id: 'bts-on', source: 'youtube', youtubeId: 'mPVDGOVjRQ0', fallbackYtId: 'gwMa6gpoE9I', type: 'music', artistKey: 'BTS', title: 'ON', artist: 'BTS', album: 'Map of the Soul: 7', genre: 'Marching Hip-Hop', duration: 306, coverEmoji: '🥁', gradient: 'from-blue-700 via-slate-900 to-black', djIntro: "Bring the pain on! Stadium drumlines incoming with BTS — ON." },
+      { id: 'bts-fire', source: 'youtube', youtubeId: 'ALj5MKjy2BU', fallbackYtId: '4ujQOR2DMFM', type: 'music', artistKey: 'BTS', title: 'FIRE (불타오르네)', artist: 'BTS', album: 'WINGS / Young Forever', genre: 'Electro Trap', duration: 294, coverEmoji: '🔥', gradient: 'from-orange-600 via-red-800 to-black', djIntro: "Bultaoreune! Lighting up your queue with BTS's classic anthem FIRE." },
+      { id: 'bts-dope', source: 'youtube', youtubeId: 'BVwAVbKYYeM', fallbackYtId: 'H8lYMWZD5P8', type: 'music', artistKey: 'BTS', title: 'DOPE (쩔어)', artist: 'BTS', album: 'The Most Beautiful Moment in Life', genre: 'Electronic Hip-Hop', duration: 257, coverEmoji: '🎷', gradient: 'from-red-600 via-amber-800 to-black', djIntro: "Ayo ladies and gentlemen! Throwback energy with BTS — DOPE." },
+      { id: 'bts-saveme', source: 'youtube', youtubeId: 'GZjt_sA2eso', fallbackYtId: 'L51-1L_p2cM', type: 'music', artistKey: 'BTS', title: 'Save ME', artist: 'BTS', album: 'Young Forever', genre: 'Tropical House', duration: 216, coverEmoji: '☁️', gradient: 'from-cyan-700 via-slate-800 to-neutral-950', djIntro: "One-take magic and tropical house grooves on BTS's Save ME." },
+      { id: 'bts-ineedu', source: 'youtube', youtubeId: 'NMdTd9e-LEI', fallbackYtId: 'jjskoRh8GTE', type: 'music', artistKey: 'BTS', title: 'I NEED U', artist: 'BTS', album: 'The Most Beautiful Moment in Life Pt.1', genre: 'Electro R&B', duration: 219, coverEmoji: '💔', gradient: 'from-rose-700 via-purple-950 to-black', djIntro: "The song that started BTS's legendary HYYH era—here is I NEED U." },
+      { id: 'bts-euphoria', source: 'youtube', youtubeId: 'kX0vO4vlJuU', fallbackYtId: '185-7T48-sQ', type: 'music', artistKey: 'BTS', title: 'Euphoria (Jungkook Solo)', artist: 'BTS (Jungkook)', album: 'Love Yourself 結 \'Answer\'', genre: 'Future Bass Pop', duration: 229, coverEmoji: '🌈', gradient: 'from-sky-400 via-indigo-700 to-slate-950', djIntro: "Take my hands now—you are the cause of my Euphoria." },
+      { id: 'bts-filter', source: 'youtube', youtubeId: 'dNUnnb8F-Cw', fallbackYtId: '2nYH1-R4E6s', type: 'music', artistKey: 'BTS', title: 'Filter (Jimin Solo)', artist: 'BTS (Jimin)', album: 'Map of the Soul: 7', genre: 'Latin Pop', duration: 180, coverEmoji: '🎭', gradient: 'from-rose-500 via-red-800 to-black', djIntro: "Pick your filter—Latin acoustic guitar rhythms with Jimin on Filter." },
+      { id: 'bts-telepathy', source: 'youtube', youtubeId: 'u6unJQownW4', fallbackYtId: 't_t-i3R-q9Q', type: 'music', artistKey: 'BTS', title: 'Telepathy', artist: 'BTS', album: 'BE', genre: 'Funk Pop', duration: 202, coverEmoji: '📡', gradient: 'from-violet-600 via-indigo-800 to-slate-950', djIntro: "Even when we're far apart, we're connected—BTS with Telepathy." },
+      { id: 'bts-bluegrey', source: 'youtube', youtubeId: 'amnspvOH-EE', fallbackYtId: 'i1-P2v-M8sQ', type: 'music', artistKey: 'BTS', title: 'Blue & Grey', artist: 'BTS', album: 'BE', genre: 'Acoustic Pop Ballad', duration: 255, coverEmoji: '🌧️', gradient: 'from-slate-500 via-blue-950 to-black', djIntro: "Slowing things down with V's soulful acoustic ballad, Blue & Grey." }
+    ];
+
+    function loadCatalogFromStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('spotify_2026_imported_tracks') || '[]');
+        const cleanedSaved = saved
+          .filter(t => !(t.artistKey === 'BGYO' || /\bBGYO\b/i.test(t.artist || '') || /\bBGYO\b/i.test(t.album || '')))
+          .map(t => {
+            // Blob URLs from previous sessions expire across reloads; flag them for quick re-attach
+            if (t.source === 'mp3' && (!t.audioUrl || t.audioUrl.startsWith('blob:'))) {
+              return { ...t, audioUrl: null, needsReattach: true };
+            }
+            return t;
+          });
+        return [...cleanedSaved, ...DEFAULT_CATALOG];
+      } catch (e) {
+        return [...DEFAULT_CATALOG];
+      }
+    }
+
+    let CATALOG = loadCatalogFromStorage();
+
+    const BLEND_FRIENDS = [
+      { id: 'alex', name: 'Alex Rivera (ARMY)', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS Anthology, Dynamite & Run BTS', sharedTracks: ['bts-dynamite', 'bts-runbts', 'bts-springday', 'bts-butter'] },
+      { id: 'jinwoo', name: 'Jinwoo Park', avatar: '🎧', match: 94, color: 'from-indigo-500 to-cyan-600', vibe: 'Map of the Soul: 7, Euphoria & Filter', sharedTracks: ['bts-boywithluv', 'bts-euphoria', 'bts-filter', 'bts-blackswan'] },
+      { id: 'sam', name: 'Samira Patel', avatar: '🔥', match: 91, color: 'from-emerald-500 to-indigo-600', vibe: 'Global BTS Anthems & Remixes', sharedTracks: ['bts-idol', 'bts-micdrop', 'bts-fire', 'bts-lifegoeson'] }
     ];
 
     const DEFAULT_CATALOG = [
@@ -812,21 +837,29 @@
       actualPlayedSeconds: 0,
 
       // Automated Features State
+      // Anti-Skip & Embed-Restriction Guards
+      trackStartTimestamp: 0,
+      lastErrorTimestamp: 0,
+      actualPlayedSeconds: 0,
+      unplayableTrackIds: new Set(),
+      inlineFixTrackId: null,
+
+      // Automated Features State
       aiDjEnabled: false,
       aiDjSpeaking: false,
-      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your BTS, BGYO, and imported YouTube/MP3 tracks with live commentary.",
+      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your BTS and imported YouTube/MP3 tracks with live commentary.",
       selectedBlendFriendId: 'alex',
       jamActive: true,
       jamParticipants: [
         { name: 'You (Host)', emoji: '👑', color: 'text-[#1DB954]' },
-        { name: 'Maya (ACE)', emoji: '🇵🇭', color: 'text-amber-400' },
+        { name: 'Jinwoo', emoji: '🎧', color: 'text-cyan-400' },
         { name: 'Alex (ARMY)', emoji: '💜', color: 'text-purple-400' }
       ],
       queue: [
-        'bts-dynamite', 'bgyo-patintero', 'bts-butter', 'bgyo-thelight',
-        'bts-runbts', 'bgyo-tumitigil', 'bts-springday', 'bgyo-magnet'
+        'bts-dynamite', 'bts-butter', 'bts-yettocome', 'bts-runbts',
+        'bts-boywithluv', 'bts-springday', 'bts-micdrop', 'bts-euphoria'
       ],
-      likedIds: new Set(['bts-dynamite', 'bts-springday', 'bgyo-thelight', 'bgyo-patintero']),
+      likedIds: new Set(['bts-dynamite', 'bts-springday', 'bts-yettocome', 'bts-euphoria']),
       playlists: [
         {
           id: 'pl-bts',
@@ -837,20 +870,12 @@
           tracks: ['bts-dynamite', 'bts-butter', 'bts-yettocome', 'bts-runbts', 'bts-boywithluv', 'bts-springday', 'bts-fakelove', 'bts-idol', 'bts-dna', 'bts-bst', 'bts-micdrop', 'bts-blackswan', 'bts-lifegoeson', 'bts-on', 'bts-fire']
         },
         {
-          id: 'pl-bgyo',
-          name: 'This Is BGYO',
-          subtitle: 'The Aces of P-Pop — Complete Era Mix',
-          emoji: '🇵🇭',
-          gradient: 'from-amber-500 via-rose-700 to-black',
-          tracks: ['bgyo-thelight', 'bgyo-patintero', 'bgyo-tumitigil', 'bgyo-magnet', 'bgyo-hesintoher', 'bgyo-whenimwithyou', 'bgyo-kundiman', 'bgyo-sabay', 'bgyo-kulay', 'bgyo-pngnp', 'bgyo-besttime', 'bgyo-gigil', 'bgyo-trash', 'bgyo-bulalakaw', 'bgyo-feelgood']
-        },
-        {
           id: 'pl-daylist',
           name: getDynamicDaylistTitle(),
-          subtitle: 'BTS + BGYO mood mix updated throughout the day',
+          subtitle: 'BTS mood mix updated throughout the day',
           emoji: '🌤️',
           gradient: 'from-emerald-500 via-teal-700 to-indigo-900',
-          tracks: ['bts-dynamite', 'bgyo-patintero', 'bts-euphoria', 'bgyo-kundiman', 'bts-lifegoeson', 'bgyo-whenimwithyou']
+          tracks: ['bts-dynamite', 'bts-euphoria', 'bts-lifegoeson', 'bts-bluegrey', 'bts-telepathy', 'bts-butter']
         },
         {
           id: 'pl-imported',
@@ -866,7 +891,7 @@
           subtitle: '4 saved tracks',
           emoji: '💚',
           gradient: 'from-violet-600 to-indigo-900',
-          tracks: ['bts-dynamite', 'bts-springday', 'bgyo-thelight', 'bgyo-patintero']
+          tracks: ['bts-dynamite', 'bts-springday', 'bts-yettocome', 'bts-euphoria']
         }
       ],
       wrappedSlide: 0
@@ -877,8 +902,8 @@
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const dayName = days[now.getDay()];
       const hr = now.getHours();
-      if (hr < 12) return `${dayName} Morning K-Pop & P-Pop Boost`;
-      if (hr < 17) return `${dayName} Afternoon BTS & BGYO Groove`;
+      if (hr < 12) return `${dayName} Morning BTS Boost`;
+      if (hr < 17) return `${dayName} Afternoon BTS Groove`;
       if (hr < 21) return `${dayName} Evening Golden Hour Hits`;
       return `${dayName} Late Night Ballads & R&B`;
     }
@@ -1003,14 +1028,14 @@
                   this.ytPlayer.setVolume(Math.round(state.volume * 100));
                   this.ytPlayer.playVideo();
                   return;
-                }
-
-                // Both primary and fallback failed: pause cleanly without endlessly skipping
+                // Both primary and fallback failed: mark track as restricted/unplayable & pause without skipping
                 state.isPlaying = false;
                 state.userIntendedPlaying = false;
+                if (t) state.unplayableTrackIds.add(t.id);
                 updatePlayerBar();
+                updateUI();
                 showPlaybackStatusBanner(
-                  `Stream unavailable for "${t.title}" (Code ${errEvent.data || 'Embed'}). Playback paused without skipping.`,
+                  `Embedding or stream blocked for "${t.title}" (Code ${errEvent.data || 'Embed'}). Playback paused without skipping.`,
                   t.youtubeId
                 );
               }
@@ -1066,8 +1091,11 @@
           state.lastErrorTimestamp = now;
           state.isPlaying = false;
           state.userIntendedPlaying = false;
+          const t = getCurrentTrack();
+          if (t) state.unplayableTrackIds.add(t.id);
           updatePlayerBar();
-          showPlaybackStatusBanner(`Could not decode MP3 audio for "${getCurrentTrack().title}".`);
+          updateUI();
+          showPlaybackStatusBanner(`Could not decode or expired MP3 audio for "${t ? t.title : 'track'}". Attach a fresh .mp3 or YouTube ID.`);
         });
       }
 
@@ -1075,6 +1103,15 @@
         const vidId = useFallback && track.fallbackYtId ? track.fallbackYtId : track.youtubeId;
         state.trackStartTimestamp = Date.now();
         state.actualPlayedSeconds = 0;
+        if (!vidId) {
+          state.isPlaying = false;
+          state.userIntendedPlaying = false;
+          state.unplayableTrackIds.add(track.id);
+          updatePlayerBar();
+          updateUI();
+          showPlaybackStatusBanner(`No YouTube ID set for "${track.title}". Swap in a YouTube URL/ID or attach an MP3.`);
+          return;
+        }
         if (!this.ytReady || !this.ytPlayer || !this.ytPlayer.loadVideoById) {
           this.pendingTrack = track;
           return;
@@ -1097,11 +1134,22 @@
 
         const mp3Overlay = document.getElementById('mp3-visual-overlay');
 
-        if (track.source === 'mp3' && track.audioUrl) {
+        if (track.source === 'mp3') {
           this.activeMode = 'mp3';
           if (mp3Overlay) mp3Overlay.classList.remove('hidden');
           if (this.ytReady && this.ytPlayer && this.ytPlayer.pauseVideo) {
             this.ytPlayer.pauseVideo();
+          }
+          if (!track.audioUrl || track.needsReattach) {
+            state.isPlaying = false;
+            state.userIntendedPlaying = false;
+            state.unplayableTrackIds.add(track.id);
+            updatePlayerBar();
+            updateUI();
+            showPlaybackStatusBanner(
+              `Local MP3 link for "${track.title}" expired across reload. Attach the .mp3 file or a YouTube ID below.`
+            );
+            return;
           }
           this.mp3Audio.src = track.audioUrl;
           this.mp3Audio.muted = state.isMuted;
@@ -1110,7 +1158,8 @@
           const playPromise = this.mp3Audio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
-              showToast('Tap Play again to start MP3 audio');
+              state.unplayableTrackIds.add(track.id);
+              showPlaybackStatusBanner(`Browser blocked or could not play MP3 for "${track.title}".`);
             });
           }
         } else {
@@ -1212,7 +1261,89 @@
 
     function clearPlaybackStatusBanner() {
       const banner = document.getElementById('playback-status-banner');
+      const fixPanel = document.getElementById('banner-inline-fix-panel');
       if (banner) banner.classList.add('hidden');
+      if (fixPanel) fixPanel.classList.add('hidden');
+    }
+
+    function openInlineTrackFix(trackId) {
+      state.inlineFixTrackId = trackId;
+      const track = getTrackById(trackId);
+      const banner = document.getElementById('playback-status-banner');
+      const fixPanel = document.getElementById('banner-inline-fix-panel');
+      const ytInput = document.getElementById('banner-fix-yt-input');
+      if (banner) banner.classList.remove('hidden');
+      if (fixPanel) fixPanel.classList.remove('hidden');
+      if (ytInput) {
+        ytInput.value = track.youtubeId ? `https://www.youtube.com/watch?v=${track.youtubeId}` : '';
+        ytInput.focus();
+      }
+      updateUI();
+    }
+
+    function applyInlineYouTubeFix(trackId, rawInput) {
+      const videoId = extractYouTubeId(rawInput);
+      if (!videoId) {
+        showToast('⚠️ Enter a valid YouTube URL or 11-character Video ID');
+        return;
+      }
+      const track = getTrackById(trackId);
+      track.source = 'youtube';
+      track.youtubeId = videoId;
+      track.fallbackYtId = videoId;
+      track.audioUrl = null;
+      track.needsReattach = false;
+      track.coverImg = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+      state.unplayableTrackIds.delete(track.id);
+      state.inlineFixTrackId = null;
+
+      if (track.isImported) {
+        syncImportedTracksToStorage();
+      }
+      showToast(`✅ Updated "${track.title}" to YouTube ID ${videoId}`);
+      playTrack(track.id, state.aiDjEnabled);
+    }
+
+    function applyBannerYouTubeFix() {
+      const targetId = state.inlineFixTrackId || state.currentTrackId;
+      const val = document.getElementById('banner-fix-yt-input')?.value || '';
+      applyInlineYouTubeFix(targetId, val);
+    }
+
+    function applyInlineMP3Fix(trackId, fileList) {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      const track = getTrackById(trackId);
+      const blobUrl = URL.createObjectURL(file);
+      track.source = 'mp3';
+      track.audioUrl = blobUrl;
+      track.needsReattach = false;
+      state.unplayableTrackIds.delete(track.id);
+      state.inlineFixTrackId = null;
+
+      if (track.isImported) {
+        syncImportedTracksToStorage();
+      }
+      showToast(`🎵 Attached "${file.name}" to "${track.title}"`);
+      playTrack(track.id, state.aiDjEnabled);
+    }
+
+    function applyBannerMP3Fix(fileList) {
+      const targetId = state.inlineFixTrackId || state.currentTrackId;
+      applyInlineMP3Fix(targetId, fileList);
+    }
+
+    function syncImportedTracksToStorage() {
+      try {
+        const imported = CATALOG.filter(t => t.isImported).map(t => {
+          // Do not persist short-lived blob: URLs across reloads
+          if (t.audioUrl && t.audioUrl.startsWith('blob:')) {
+            return { ...t, audioUrl: null, needsReattach: true };
+          }
+          return t;
+        });
+        localStorage.setItem('spotify_2026_imported_tracks', JSON.stringify(imported.slice(0, 100)));
+      } catch (e) {}
     }
 
     function retryCurrentTrack() {
@@ -1332,7 +1463,7 @@
       const artist = document.getElementById('yt-import-artist').value.trim() || 'Imported Artist';
       const album = document.getElementById('yt-import-album').value.trim() || 'YouTube Imports';
       const targetPlaylistId = document.getElementById('yt-import-playlist').value;
-      const artistKey = artist.toUpperCase().includes('BTS') ? 'BTS' : (artist.toUpperCase().includes('BGYO') ? 'BGYO' : null);
+      const artistKey = artist.toUpperCase().includes('BTS') ? 'BTS' : null;
 
       const newTrack = {
         id: `yt-imp-${Date.now()}`,
@@ -1428,18 +1559,14 @@
     }
 
     function saveImportedTrackToStorage(track) {
-      try {
-        const existing = JSON.parse(localStorage.getItem('spotify_2026_imported_tracks') || '[]');
-        existing.unshift(track);
-        localStorage.setItem('spotify_2026_imported_tracks', JSON.stringify(existing.slice(0, 100)));
-      } catch (e) {}
+      syncImportedTracksToStorage();
     }
 
     function exportLibraryJSON() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(CATALOG, null, 2));
       const dlAnchor = document.createElement('a');
       dlAnchor.setAttribute("href", dataStr);
-      dlAnchor.setAttribute("download", "spotify-2026-bts-bgyo-library.json");
+      dlAnchor.setAttribute("download", "spotify-2026-bts-library.json");
       document.body.appendChild(dlAnchor);
       dlAnchor.click();
       dlAnchor.remove();
@@ -1704,7 +1831,7 @@
 
     setInterval(() => {
       if (!state.jamActive) return;
-      const friends = ['Maya (ACE)', 'Alex (ARMY)'];
+      const friends = ['Jinwoo', 'Alex (ARMY)'];
       const friend = friends[Math.floor(Math.random() * friends.length)];
       const randomTrack = CATALOG[Math.floor(Math.random() * CATALOG.length)];
       if (state.queue[state.queue.length - 1] !== randomTrack.id) {
@@ -1822,11 +1949,11 @@
       const count = state.playlists.length + 1;
       const newPl = {
         id: `pl-custom-${Date.now()}`,
-        name: `My BTS & BGYO Mix #${count}`,
+        name: `My BTS Mix #${count}`,
         subtitle: 'Custom Playlist • 4 tracks',
         emoji: '🎶',
         gradient: 'from-cyan-600 to-blue-900',
-        tracks: ['bts-dynamite', 'bgyo-patintero', 'bts-butter', 'bgyo-thelight']
+        tracks: ['bts-dynamite', 'bts-butter', 'bts-yettocome', 'bts-runbts']
       };
       state.playlists.unshift(newPl);
       renderSidebarLibrary();
@@ -1922,7 +2049,6 @@
 
       let filteredCatalog = CATALOG;
       if (state.homeFilter === 'BTS') filteredCatalog = CATALOG.filter(t => t.artistKey === 'BTS');
-      if (state.homeFilter === 'BGYO') filteredCatalog = CATALOG.filter(t => t.artistKey === 'BGYO');
       if (state.homeFilter === 'imported') filteredCatalog = CATALOG.filter(t => t.isImported);
 
       return `
@@ -1930,7 +2056,6 @@
           ${[
             { id: 'all', label: 'All Music' },
             { id: 'BTS', label: '💜 BTS Complete' },
-            { id: 'BGYO', label: '🇵🇭 BGYO Complete' },
             { id: 'imported', label: '📥 YouTube & MP3 Imports' }
           ].map(f => {
             const active = state.homeFilter === f.id;
@@ -1956,17 +2081,6 @@
               <button onclick="event.stopPropagation(); playTrack('bts-dynamite')" class="w-9 h-9 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition">▶</button>
             </div>
 
-            <div onclick="navigateTo('artist', 'BGYO')" class="flex items-center bg-[#242424]/90 hover:bg-[#2a2a2a] rounded-lg overflow-hidden cursor-pointer transition group pr-3">
-              <div class="w-14 h-14 bg-gradient-to-br from-amber-500 to-rose-800 flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden">
-                <img src="${ARTISTS.BGYO.avatarImg}" class="w-full h-full object-cover" onerror="this.remove()" />
-              </div>
-              <div class="px-3 min-w-0 flex-1">
-                <p class="font-bold text-sm truncate flex items-center gap-1">BGYO <span class="text-blue-400 text-xs">✔</span></p>
-                <p class="text-[11px] text-[#b3b3b3] truncate">All Songs & Albums (16 Tracks)</p>
-              </div>
-              <button onclick="event.stopPropagation(); playTrack('bgyo-thelight')" class="w-9 h-9 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition">▶</button>
-            </div>
-
             ${state.playlists.slice(0, 4).map(pl => `
               <div onclick="navigateTo('playlist', '${pl.id}')" class="flex items-center bg-[#242424]/80 hover:bg-[#2a2a2a] rounded-lg overflow-hidden cursor-pointer transition group pr-3">
                 <div class="w-14 h-14 bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-2xl flex-shrink-0">
@@ -1984,7 +2098,7 @@
         <section class="mb-8">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-xl font-extrabold tracking-tight">BTS & BGYO Official Discography Albums</h2>
+              <h2 class="text-xl font-extrabold tracking-tight">BTS Official Discography Albums</h2>
               <p class="text-xs text-[#b3b3b3]">Click any album to open full tracklist or stream immediately</p>
             </div>
           </div>
@@ -2009,7 +2123,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-xl font-extrabold tracking-tight">
-                ${state.homeFilter === 'all' ? 'All Real Tracks (BTS, BGYO & Imports)' : `${state.homeFilter} Songs`}
+                ${state.homeFilter === 'all' ? 'All Real Tracks (BTS & Imports)' : `${state.homeFilter} Songs`}
               </h2>
               <p class="text-xs text-[#b3b3b3]">Real YouTube IFrame audio streams & local MP3 files</p>
             </div>
@@ -2119,6 +2233,8 @@
     function buildTrackRowCard(item) {
       const isCurrent = state.currentTrackId === item.id;
       const isLiked = state.likedIds.has(item.id);
+      const isRestricted = state.unplayableTrackIds.has(item.id) || Boolean(item.needsReattach);
+      const isFixingThis = state.inlineFixTrackId === item.id;
       const sourceBadge = item.source === 'mp3'
         ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">MP3</span>'
         : '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-red-500/20 text-red-300">YT AUDIO</span>';
@@ -2126,16 +2242,149 @@
       const thumbUrl = item.coverImg || (item.youtubeId ? `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg` : '');
 
       return `
-        <div onclick="playTrack('${item.id}')" class="flex items-center gap-3.5 p-3 rounded-xl bg-[#181818] hover:bg-[#242424] border ${isCurrent ? 'border-[#1DB954]/70 bg-[#202a24]' : 'border-transparent'} cursor-pointer transition group">
-          <div class="w-14 h-14 rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center text-2xl flex-shrink-0 relative shadow overflow-hidden">
-            ${thumbUrl ? `<img src="${thumbUrl}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.remove()" />` : item.coverEmoji}
-            ${isCurrent && state.isPlaying ? `
-              <div class="absolute inset-0 bg-black/55 flex items-end justify-center gap-1 p-3">
-                <span class="w-1 bg-[#1DB954] eq-bar-1 rounded-full"></span>
-                <span class="w-1 bg-[#1DB954] eq-bar-2 rounded-full"></span>
-                <span class="w-1 bg-[#1DB954] eq-bar-3 rounded-full"></span>
-                <span class="w-1 bg-[#1DB954] eq-bar-4 rounded-full"></span>
+        <div class="rounded-xl bg-[#181818] hover:bg-[#242424] border ${isRestricted ? 'border-amber-500/50' : (isCurrent ? 'border-[#1DB954]/70 bg-[#202a24]' : 'border-transparent')} transition group overflow-hidden">
+          <div onclick="playTrack('${item.id}')" class="flex items-center gap-3.5 p-3 cursor-pointer">
+            <div class="w-14 h-14 rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center text-2xl flex-shrink-0 relative shadow overflow-hidden">
+              ${thumbUrl ? `<img src="${thumbUrl}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.remove()" />` : item.coverEmoji}
+              ${isCurrent && state.isPlaying ? `
+                <div class="absolute inset-0 bg-black/55 flex items-end justify-center gap-1 p-3">
+                  <span class="w-1 bg-[#1DB954] eq-bar-1 rounded-full"></span>
+                  <span class="w-1 bg-[#1DB954] eq-bar-2 rounded-full"></span>
+                  <span class="w-1 bg-[#1DB954] eq-bar-3 rounded-full"></span>
+                  <span class="w-1 bg-[#1DB954] eq-bar-4 rounded-full"></span>
+                </div>
+              ` : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                ${sourceBadge}
+                ${isRestricted ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Unplayable / Restricted?</span>' : ''}
+                <span class="text-[11px] text-[#b3b3b3] truncate">${item.album}</span>
               </div>
+              <h4 class="font-bold text-sm ${isCurrent ? 'text-[#1DB954]' : 'text-white'} truncate">${item.title}</h4>
+              <p class="text-xs text-[#b3b3b3] truncate">${item.artist} • ${formatTime(item.duration)}</p>
+            </div>
+            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+              ${isRestricted ? `
+                <button onclick="openInlineTrackFix('${item.id}')" class="px-2 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[10px] font-extrabold" title="Swap YouTube ID or Attach MP3">
+                  Fix
+                </button>
+              ` : ''}
+              <button onclick="toggleLikeTrack('${item.id}')" class="p-2 rounded-full hover:bg-white/10 ${isLiked ? 'text-[#1DB954]' : 'text-[#b3b3b3]'}" title="Save">
+                ${isLiked ? '💚' : '🤍'}
+              </button>
+              <button onclick="addToQueue('${item.id}')" class="p-2 rounded-full hover:bg-white/10 text-[#b3b3b3] hover:text-white text-xs font-bold" title="Add to Queue">
+                +Q
+              </button>
+            </div>
+          </div>
+
+          ${isFixingThis ? `
+            <div onclick="event.stopPropagation()" class="px-3 pb-3 pt-2 border-t border-white/10 bg-[#121212]/90 space-y-2">
+              <div class="flex items-center justify-between text-[10px] text-amber-200">
+                <span class="font-bold">Quick-Fix "${item.title}" (no auto-skip)</span>
+                <button onclick="state.inlineFixTrackId = null; renderMainView()" class="text-[#b3b3b3] hover:text-white font-bold">✕</button>
+              </div>
+              <div class="flex gap-1.5">
+                <input
+                  type="text"
+                  id="card-fix-yt-${item.id}"
+                  value="${item.youtubeId ? `https://www.youtube.com/watch?v=${item.youtubeId}` : ''}"
+                  placeholder="Paste working YouTube URL or ID..."
+                  class="flex-1 bg-[#242424] text-white text-xs px-2.5 py-1.5 rounded-lg border border-white/10 outline-none focus:border-[#1DB954]"
+                />
+                <button
+                  onclick="applyInlineYouTubeFix('${item.id}', document.getElementById('card-fix-yt-${item.id}').value)"
+                  class="px-3 py-1.5 rounded-lg bg-[#1DB954] text-black font-extrabold text-xs"
+                >
+                  Swap YT
+                </button>
+              </div>
+              <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#181818] hover:bg-[#242424] border border-dashed border-white/20 cursor-pointer text-[11px] text-[#b3b3b3] hover:text-white">
+                <span>🎵 Attach Local .MP3 File</span>
+                <span class="text-[#1DB954] font-bold">Choose File</span>
+                <input type="file" accept="audio/*" onchange="applyInlineMP3Fix('${item.id}', this.files)" class="hidden" />
+              </label>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function buildSearchHTML() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const results = q === ''
+        ? CATALOG
+        : CATALOG.filter(t =>
+            t.title.toLowerCase().includes(q) ||
+            t.artist.toLowerCase().includes(q) ||
+            t.album.toLowerCase().includes(q) ||
+            t.genre.toLowerCase().includes(q)
+          );
+
+      return `
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <h1 class="text-2xl font-black">${q ? `Search Results for "${state.searchQuery}" (${results.length})` : 'Search BTS & Imports'}</h1>
+            ${q ? `<button onclick="clearSearch()" class="text-xs text-[#1DB954] font-bold hover:underline">Reset</button>` : ''}
+          </div>
+          ${results.length === 0 ? `
+            <div class="p-10 text-center bg-[#181818] rounded-xl">
+              <p class="text-lg font-bold mb-1">No matches found for "${state.searchQuery}"</p>
+              <p class="text-xs text-[#b3b3b3]">Try searching BTS, Dynamite, Spring Day, Butter, Proof, or Map of the Soul.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${results.map(item => buildTrackRowCard(item)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function buildAIDJHTML() {
+      return `
+        <div class="rounded-2xl bg-gradient-to-b from-blue-900/50 via-[#181818] to-[#121212] border border-blue-500/25 p-6 md:p-8 flex flex-col items-center text-center">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-blue-400 mb-4">GENERATIVE AI AUDIO GUIDE</span>
+          <div class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-tr from-blue-600 via-cyan-400 to-[#1DB954] flex items-center justify-center mb-6 ai-dj-orb ${state.aiDjSpeaking ? 'ai-dj-speaking' : ''}">
+            <div class="w-24 h-24 md:w-28 md:h-28 rounded-full bg-black/80 backdrop-blur-md flex flex-col items-center justify-center">
+              <span class="text-2xl md:text-3xl font-black tracking-tighter text-white">DJ X</span>
+              <span class="text-[10px] font-bold text-[#1DB954] uppercase mt-0.5">${state.aiDjSpeaking ? 'SPEAKING...' : state.aiDjEnabled ? 'ON AIR' : 'STANDBY'}</span>
+            </div>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-black mb-2">Your Personal AI DJ</h1>
+          <p class="text-sm text-[#b3b3b3] max-w-lg mb-6">
+            DJ X introduces your BTS and imported YouTube/MP3 tracks with live Web Speech commentary while gently ducking stream volume.
+          </p>
+          <div class="w-full max-w-xl bg-black/50 border border-white/10 rounded-xl p-4 mb-6 text-left">
+            <div class="flex items-center justify-between text-[11px] text-blue-400 font-bold mb-1">
+              <span>🎙️ LIVE DJ COMMENTARY</span>
+              <span>Web Speech API</span>
+            </div>
+            <p class="text-sm md:text-base font-medium text-white italic">"${state.aiDjLastCommentary}"</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="toggleAIDJ()" class="px-6 py-3 rounded-full font-extrabold text-sm ${state.aiDjEnabled ? 'bg-red-500 text-white' : 'bg-[#1DB954] text-black'} hover:scale-105 transition shadow-lg">
+              ${state.aiDjEnabled ? '⏹ Stop AI DJ' : '▶ Start Automated AI DJ'}
+            </button>
+            <button onclick="state.aiDjEnabled = true; nextTrack()" class="px-5 py-3 rounded-full font-bold text-sm bg-[#242424] hover:bg-[#2a2a2a] text-white border border-white/10 transition">
+              ⏭ Switch Vibe & Introduce Next
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildBlendHTML() {
+      const friend = BLEND_FRIENDS.find(f => f.id === state.selectedBlendFriendId) || BLEND_FRIENDS[0];
+      const mergedTracks = friend.sharedTracks.map(id => getTrackById(id));
+
+      return `
+        <div class="mb-6">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-pink-400">SOCIAL & COLLABORATIVE DISCOVERY</span>
+          <h1 class="text-2xl md:text-3xl font-black mt-1">Spotify Blend</h1>
+          <p class="text-sm text-[#b3b3b3]">Select a friend to merge BTS favorites into a shared playlist.</p>
+        </div>
             ` : ''}
           </div>
           <div class="min-w-0 flex-1">
@@ -2276,7 +2525,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-[#1DB954] animate-ping"></span>
                 <span class="text-xs font-extrabold uppercase tracking-wider text-[#1DB954]">LIVE SHARED QUEUE • JAM SESSION</span>
               </div>
-              <h1 class="text-2xl md:text-3xl font-black">BTS & BGYO Global Jam</h1>
+              <h1 class="text-2xl md:text-3xl font-black">BTS Global Jam</h1>
               <p class="text-xs md:text-sm text-[#b3b3b3] mt-1">Shared real-time queue where friends can drop tracks.</p>
             </div>
             <button onclick="showToast('🔗 Jam Invite Link copied!')" class="px-4 py-2.5 rounded-full bg-white text-black font-extrabold text-xs hover:bg-gray-200 transition">
@@ -2306,7 +2555,7 @@
                 </div>
               </div>
               <span class="text-[11px] bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full font-semibold flex-shrink-0">
-                ${idx % 2 === 0 ? 'You' : 'Maya'}
+                ${idx % 2 === 0 ? 'You' : 'Jinwoo'}
               </span>
             </div>
           `).join('')}
@@ -2498,8 +2747,8 @@
     }
 
     const WRAPPED_SLIDES = [
-      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming BTS, BGYO, and your imported tracks across 2026.', highlight: '🏆 Top 2% Global Listener' },
-      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTISTS', title: 'BTS & BGYO Powerhouse', subtitle: 'From Dynamite and Run BTS to The Light and Patintero.', highlight: '💜🇵🇭 K-Pop & P-Pop Favorites' },
+      { bg: 'from-emerald-600 via-teal-800 to-black', tag: '2026 YEAR IN REVIEW', title: '48,920 Minutes Listened', subtitle: 'Streaming BTS and your imported tracks across 2026.', highlight: '🏆 Top 2% Global Listener' },
+      { bg: 'from-purple-600 via-indigo-900 to-black', tag: 'TOP ARTIST', title: 'BTS Powerhouse', subtitle: 'From Dynamite, Butter, and Run BTS to Yet To Come and Spring Day.', highlight: '💜 All-Time Favorite Artist' },
       { bg: 'from-[#1DB954] via-emerald-900 to-black', tag: 'GLOBAL MILESTONE', title: '300M+ Paid Subscribers', subtitle: 'Spotify crossed 300 million paying Premium subscribers and 600M+ MAUs in 2026.', highlight: '🌍 Stockholm 2006 → Global 2026' }
     ];
 
