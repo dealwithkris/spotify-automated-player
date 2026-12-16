@@ -571,7 +571,26 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORAGE_KEY = "calmwave_custom_playlists_v1";
+    const STORAGE_KEY = "calmwave_custom_playlists_v2";
+
+    const KNOWN_TITLES = {
+      "CuklIb9d3fI": "Permission to Dance",
+      "gdZLi9oWNZg": "Dynamite",
+      "WMweEpGlu_U": "Butter",
+      "gwMa6gpoE9I": "ON",
+      "pBuZEGYXA6E": "IDOL",
+      "MBdVXkSdhwU": "MIC Drop (Steve Aoki Remix)",
+      "ALj5MKjy2BU": "Fire",
+      "7C2z4GqqS5E": "Fake Love",
+      "hmE9f-TEutc": "Blood Sweat & Tears",
+      "GZjt_sA2eso": "Save Me",
+      "xEeFrLSkMm8": "Spring Day",
+      "9DwzBICPhdM": "Not Today",
+      "-5q5mZbe3V8": "Life Goes On",
+      "4fndeDfaWCg": "I Want It That Way",
+      "Eo-KmOd3i7s": "Bye Bye Bye",
+      "kJQP7kiw5Fk": "Despacito"
+    };
 
     const PLAYLIST_GROUPS = [
       {
@@ -784,14 +803,15 @@
       const list = [];
       PLAYLIST_GROUPS.forEach((group, gIdx) => {
         group.ids.forEach((vid, tIdx) => {
+          const songName = KNOWN_TITLES[vid] || `Song (${vid})`;
           list.push({
             id: `pl-${gIdx}-${tIdx}-${vid}`,
-            title: `${group.artist} — Track ${tIdx + 1} (${vid})`,
+            title: songName,
             artist: group.artist,
             album: group.album,
             collection: group.collection,
             videoId: vid,
-            query: `${group.artist} ${vid} official audio`,
+            query: `${group.artist} ${songName} official audio`,
             fav: false
           });
         });
@@ -1096,7 +1116,7 @@
       const vid = extractYouTubeId(raw);
       const newTrack = {
         id: "song-" + Date.now(),
-        title: customTitle || (vid ? `Track (${vid})` : raw),
+        title: customTitle || (vid ? (KNOWN_TITLES[vid] || `Song (${vid})`) : raw),
         artist: albumName,
         album: albumName,
         collection: col === "FAVORITES" ? "BTS" : col,
