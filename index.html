@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CalmWave — Album Playlists</title>
+  <title>CalmWave — Empty Playlists</title>
   <style>
     :root {
       --bg-base: #121212;
@@ -484,22 +484,22 @@
           + Load Laptop MP3s
           <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
         </label>
-        <button class="btn-subtle" id="clearAllBtn">Clear All Songs</button>
+        <button class="btn-subtle" id="clearAllBtn">Empty All Playlists</button>
       </div>
     </aside>
 
     <main class="main">
       <div class="status-banner" id="hintBanner">
-        <span>Empty album shelves ready. Enter an album name and paste a YouTube link or song title to build each album playlist.</span>
+        <span>All playlists are empty (0 songs). Add songs whenever you are ready.</span>
         <button class="btn-subtle" id="toggleVideoBtn">Show / Hide Video</button>
       </div>
 
       <div class="topbar">
-        <input type="text" id="searchInput" class="search-box" placeholder="Search your album playlists..." />
+        <input type="text" id="searchInput" class="search-box" placeholder="Search playlists..." />
       </div>
 
       <form class="add-bar" id="addSongForm">
-        <input type="text" id="albumNameInput" placeholder="Album / Playlist Name (e.g., Proof)" />
+        <input type="text" id="albumNameInput" placeholder="Album / Playlist Name" />
         <input type="text" id="ytUrlInput" placeholder="YouTube link or song title" required />
         <input type="text" id="customTitleInput" placeholder="Song Title (optional)" />
         <select id="collectionSelect">
@@ -508,7 +508,7 @@
           <option value="90S">90s Boybands</option>
           <option value="FAVORITES">Favorites</option>
         </select>
-        <button type="submit" class="btn-primary">+ Add to Album</button>
+        <button type="submit" class="btn-primary">+ Add Song</button>
       </form>
 
       <div class="section-header">
@@ -531,7 +531,7 @@
       </table>
 
       <div class="empty-state" id="emptyState">
-        No songs in this album playlist yet. Add a song above to start your playlist.
+        No songs remain. All playlists are empty.
       </div>
     </main>
   </div>
@@ -545,7 +545,7 @@
   <footer class="player-bar">
     <div class="now-playing">
       <div class="now-title" id="nowTitle">No song playing</div>
-      <div class="now-sub" id="nowSub">Add songs to an album playlist</div>
+      <div class="now-sub" id="nowSub">Playlists are empty</div>
     </div>
 
     <div class="controls">
@@ -571,7 +571,7 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORAGE_KEY = "calmwave_library_empty_v1";
+    const STORAGE_KEY = "calmwave_library_empty_v2";
     const STARTER_TRACKS = [];
 
     let tracks = [];
@@ -589,13 +589,12 @@
     const localAudio = document.getElementById("localAudio");
 
     function loadLibrary() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        tracks = Array.isArray(saved) ? saved : [...STARTER_TRACKS];
-      } catch {
-        tracks = [...STARTER_TRACKS];
-      }
-      saveLibrary();
+      tracks = [];
+      localTracks = [];
+      currentTrack = null;
+      isPlaying = false;
+      activeAlbum = "ALL";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
     }
 
     function saveLibrary() {
@@ -941,7 +940,7 @@
       activeAlbum = "ALL";
       localStorage.removeItem(STORAGE_KEY);
       document.getElementById("nowTitle").textContent = "No song playing";
-      document.getElementById("nowSub").textContent = "Add songs to an album playlist";
+      document.getElementById("nowSub").textContent = "Playlists are empty";
       if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
       localAudio.pause();
       updatePlayButton();
