@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CalmWave — Empty Playlists</title>
+  <title>CalmWave — Album Playlists</title>
   <style>
     :root {
       --bg-base: #121212;
@@ -484,13 +484,13 @@
           + Load Laptop MP3s
           <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
         </label>
-        <button class="btn-subtle" id="clearAllBtn">Empty All Playlists</button>
+        <button class="btn-subtle" id="resetBtn">Reset Album Playlists</button>
       </div>
     </aside>
 
     <main class="main">
       <div class="status-banner" id="hintBanner">
-        <span>All playlists are empty (0 songs). Add songs whenever you are ready.</span>
+        <span>Your album playlists are loaded. Click any song to play or filter by album playlist below.</span>
         <button class="btn-subtle" id="toggleVideoBtn">Show / Hide Video</button>
       </div>
 
@@ -531,7 +531,7 @@
       </table>
 
       <div class="empty-state" id="emptyState">
-        No songs remain. All playlists are empty.
+        No songs match this filter.
       </div>
     </main>
   </div>
@@ -544,8 +544,8 @@
 
   <footer class="player-bar">
     <div class="now-playing">
-      <div class="now-title" id="nowTitle">No song playing</div>
-      <div class="now-sub" id="nowSub">Playlists are empty</div>
+      <div class="now-title" id="nowTitle">Select a song to relax</div>
+      <div class="now-sub" id="nowSub">Ready</div>
     </div>
 
     <div class="controls">
@@ -571,8 +571,235 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORAGE_KEY = "calmwave_library_empty_v2";
-    const STARTER_TRACKS = [];
+    const STORAGE_KEY = "calmwave_custom_playlists_v1";
+
+    const PLAYLIST_GROUPS = [
+      {
+        album: "KDrama Album Playlist",
+        artist: "KDrama OST",
+        collection: "BTS",
+        ids: [
+          "Vj-JE5IbdCw",
+          "W0cs6ciCt_k",
+          "f0EoRGFcMc4",
+          "pcKR0LPwoYs",
+          "6GC8JF2FOgA",
+          "elHxX3Qj27w"
+        ]
+      },
+      {
+        album: "GAT Album Playlist",
+        artist: "GAT",
+        collection: "BGYO",
+        ids: [
+          "0A8NQfhzcsM"
+        ]
+      },
+      {
+        album: "BTS Album Playlist",
+        artist: "BTS",
+        collection: "BTS",
+        ids: [
+          "CuklIb9d3fI",
+          "gdZLi9oWNZg",
+          "WMweEpGlu_U",
+          "gwMa6gpoE9I",
+          "pBuZEGYXA6E",
+          "MBdVXkSdhwU",
+          "ALj5MKjy2BU",
+          "7C2z4GqqS5E",
+          "kTlv5_Bs8aw",
+          "BVwAVbKYYeM",
+          "9DwzBICPhdM",
+          "hmE9f-TEutc",
+          "GZjt_sA2eso",
+          "xEeFrLSkMm8",
+          "tY4btzewb68",
+          "BEMaH9Sm3lQ",
+          "8O_MwlZ2dEg",
+          "NMdTd9e-LEI",
+          "Hhph0_CdUHg",
+          "dzAwJW107nk",
+          "43r6lXilbcQ",
+          "TTG6nxwdhyA",
+          "4XyPdnTz_Q0",
+          "_gyultVTesk",
+          "WMweEpGlu_U",
+          "diBO0gMuTXo",
+          "BVwAVbKYYeM",
+          "QU9c0053UAU",
+          "b4iVv91Z6lY",
+          "-5q5mZbe3V8",
+          "qvu4nPMyl3U",
+          "UNo0TG9LwwI",
+          "mHNCM-YALSA"
+        ]
+      },
+      {
+        album: "He's Beautiful Album Playlist",
+        artist: "He's Beautiful OST",
+        collection: "BTS",
+        ids: [
+          "c_nkE-wWcmI",
+          "FfzfdBVc3s0",
+          "zRsN2LboBn0",
+          "FfzfdBVc3s0"
+        ]
+      },
+      {
+        album: "Despacito Album Playlist",
+        artist: "Luis Fonsi & Daddy Yankee",
+        collection: "90S",
+        ids: [
+          "kJQP7kiw5Fk"
+        ]
+      },
+      {
+        album: "J.Lo Album Playlist",
+        artist: "Jennifer Lopez",
+        collection: "90S",
+        ids: [
+          "t4H_Zoh7G5A"
+        ]
+      },
+      {
+        album: "Backstreet Boys Album Playlist (Int'l Artist)",
+        artist: "Backstreet Boys",
+        collection: "90S",
+        ids: [
+          "4fndeDfaWCg",
+          "0Gl2QnHNpkA",
+          "OT5msu-dap8",
+          "Ug88HO2mg44",
+          "GZXHBgjQjNM",
+          "6M6samPEMpM",
+          "aBt8fN7mJNg",
+          "MEb2CecR11I",
+          "wMOkm57vu0k",
+          "kHBXPoJhnHQ",
+          "y3GmKo1awog",
+          "pj6FCKm8dhM",
+          "1OwfYjemrYw",
+          "kDcCSiakaU4"
+        ]
+      },
+      {
+        album: "NSYNC Album Playlist",
+        artist: "*NSYNC",
+        collection: "90S",
+        ids: [
+          "Eo-KmOd3i7s"
+        ]
+      },
+      {
+        album: "Westlife Album Playlist",
+        artist: "Westlife",
+        collection: "90S",
+        ids: [
+          "ulOb9gIGGd0",
+          "0UaMsIJ4bR0"
+        ]
+      },
+      {
+        album: "Avril Lavigne Album Playlist",
+        artist: "Avril Lavigne",
+        collection: "90S",
+        ids: [
+          "5NPBIwQyPWE"
+        ]
+      },
+      {
+        album: "Bon Jovi Album Playlist",
+        artist: "Bon Jovi",
+        collection: "90S",
+        ids: [
+          "vx2u5uUu3DE"
+        ]
+      },
+      {
+        album: "Boyzone Album Playlist",
+        artist: "Boyzone",
+        collection: "90S",
+        ids: [
+          "7eul_Vt6SZY",
+          "ICYVPjNe11o",
+          "ryCIAJRTwJg",
+          "w2BmYZkODlg",
+          "6QQQKJJBJOY",
+          "8mID8M6bpiM",
+          "J65wrZv6Cg8",
+          "Po-g5EW7bCQ",
+          "ec_EltnJx3A",
+          "I_o8m4ieGeQ"
+        ]
+      },
+      {
+        album: "A1 Album Playlist",
+        artist: "A1",
+        collection: "90S",
+        ids: [
+          "AQqMKqArUvA"
+        ]
+      },
+      {
+        album: "BGYO Album Playlist (P-pop) Local",
+        artist: "BGYO",
+        collection: "BGYO",
+        ids: [
+          "ynrj8jMD9tk",
+          "-BVj5CSpilw",
+          "LxeAJU9zRww",
+          "c_HFWa9tvTQ",
+          "9sCvlAaiTQc",
+          "X0tc4yJLiJM",
+          "2RGeLiC0oeg",
+          "gQG_1dkYyTY",
+          "ELXZOO5iCNQ",
+          "jZ3R08goeDM",
+          "2EA-nTXU0Qc",
+          "y2un_yj1IEU",
+          "agdwpfF4-as",
+          "ulUDOedd3go",
+          "8tBcJzAkc_Y",
+          "9Qi6wCqSjwM",
+          "cSW-BGxTrkI",
+          "4guW7ZdvJrQ",
+          "vwIy5CLZaLY",
+          "qrK7wMd0Ung",
+          "-31FGvrQrAE"
+        ]
+      },
+      {
+        album: "Michael Sager Album Playlist",
+        artist: "Michael Sager",
+        collection: "BGYO",
+        ids: [
+          "caENZuHBfWQ",
+          "b7tjEkYzk10"
+        ]
+      }
+    ];
+
+    function buildStarterTracks() {
+      const list = [];
+      PLAYLIST_GROUPS.forEach((group, gIdx) => {
+        group.ids.forEach((vid, tIdx) => {
+          list.push({
+            id: `pl-${gIdx}-${tIdx}-${vid}`,
+            title: `${group.artist} — Track ${tIdx + 1} (${vid})`,
+            artist: group.artist,
+            album: group.album,
+            collection: group.collection,
+            videoId: vid,
+            query: `${group.artist} ${vid} official audio`,
+            fav: false
+          });
+        });
+      });
+      return list;
+    }
+
+    const STARTER_TRACKS = buildStarterTracks();
 
     let tracks = [];
     let localTracks = [];
@@ -589,12 +816,17 @@
     const localAudio = document.getElementById("localAudio");
 
     function loadLibrary() {
-      tracks = [];
-      localTracks = [];
-      currentTrack = null;
-      isPlaying = false;
-      activeAlbum = "ALL";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) {
+          tracks = saved;
+        } else {
+          tracks = [...STARTER_TRACKS];
+          saveLibrary();
+        }
+      } catch {
+        tracks = [...STARTER_TRACKS];
+      }
     }
 
     function saveLibrary() {
@@ -616,7 +848,8 @@
           return (
             t.title.toLowerCase().includes(q) ||
             t.artist.toLowerCase().includes(q) ||
-            t.album.toLowerCase().includes(q)
+            t.album.toLowerCase().includes(q) ||
+            (t.videoId && t.videoId.toLowerCase().includes(q))
           );
         }
         return true;
@@ -638,7 +871,7 @@
       albums.forEach(album => {
         const btn = document.createElement("button");
         btn.className = "pill" + (activeAlbum === album ? " active" : "");
-        btn.textContent = album === "ALL" ? "All Albums" : album;
+        btn.textContent = album === "ALL" ? "All Album Playlists" : album;
         btn.onclick = () => {
           activeAlbum = album;
           renderAlbumPills();
@@ -854,7 +1087,7 @@
 
     document.getElementById("addSongForm").onsubmit = (e) => {
       e.preventDefault();
-      const albumName = document.getElementById("albumNameInput").value.trim() || "Untitled Album";
+      const albumName = document.getElementById("albumNameInput").value.trim() || "Custom Album Playlist";
       const raw = document.getElementById("ytUrlInput").value.trim();
       const customTitle = document.getElementById("customTitleInput").value.trim();
       const col = document.getElementById("collectionSelect").value;
@@ -863,8 +1096,8 @@
       const vid = extractYouTubeId(raw);
       const newTrack = {
         id: "song-" + Date.now(),
-        title: customTitle || (vid ? "YouTube Track (" + vid + ")" : raw),
-        artist: col === "ALL" ? "Custom" : col,
+        title: customTitle || (vid ? `Track (${vid})` : raw),
+        artist: albumName,
         album: albumName,
         collection: col === "FAVORITES" ? "BTS" : col,
         videoId: vid || null,
@@ -932,18 +1165,11 @@
       document.getElementById("videoDock").classList.toggle("hidden-dock");
     };
 
-    document.getElementById("clearAllBtn").onclick = () => {
-      tracks = [];
-      localTracks = [];
-      currentTrack = null;
-      isPlaying = false;
-      activeAlbum = "ALL";
+    document.getElementById("resetBtn").onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
-      document.getElementById("nowTitle").textContent = "No song playing";
-      document.getElementById("nowSub").textContent = "Playlists are empty";
-      if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
-      localAudio.pause();
-      updatePlayButton();
+      tracks = [...STARTER_TRACKS];
+      saveLibrary();
+      activeAlbum = "ALL";
       renderAlbumPills();
       renderTracks();
     };
@@ -955,7 +1181,7 @@
         localTracks.push({
           id: "local-" + Date.now() + "-" + i,
           title: f.name.replace(/\.[^/.]+$/, ""),
-          artist: "Local File",
+          artist: "Local MP3",
           album: albumName,
           collection: "LOCAL",
           localUrl: URL.createObjectURL(f),
