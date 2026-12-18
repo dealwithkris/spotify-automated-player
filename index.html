@@ -1,41 +1,430 @@
-<script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      // Guard against blocked/slow CDN loads so Tailwind config never throws ReferenceError
-      if (typeof tailwind !== 'undefined') {
-        tailwind.config = {
-          theme: {
-            extend: {
-              fontFamily: {
-                sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-              }
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify 2026 — Automated Web Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Guard against blocked or delayed CDN loads so tailwind.config never throws ReferenceError
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
             }
           }
-        };
-      }
-    </script>
-    <style>
-      * {
-// ... existing code ...
-      .animate-slide-up {
-        animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      }
-    </style>
-  </head>
-  <body class="h-screen w-screen flex flex-col bg-black text-white">
-<!-- ... existing code ... -->
-  <!-- HTML5 MP3 AUDIO ELEMENT -->
-  <audio id="local-mp3-audio" preload="auto" playsinline></audio>
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --sp-green: #1DB954;
+      --sp-green-hover: #1ed760;
+      --sp-bg: #000000;
+      --sp-surface: #121212;
+      --sp-elevated: #181818;
+      --sp-text: #ffffff;
+      --sp-muted: #b3b3b3;
+    }
 
-  <!-- IMPORT FROM YOUTUBE / OFFLINE MP3 MODAL -->
-<!-- ... existing code ... -->
-  <!-- SPOTIFY WRAPPED 2026 FULL-SCREEN INTERACTIVE STORY MODAL -->
-  <div id="wrapped-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
-<!-- ... existing code ... -->
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--sp-bg);
+      color: var(--sp-text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Clean dark custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Smooth sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #4d4d4d;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      margin-top: -4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"]:hover::-webkit-slider-thumb {
+      background: var(--sp-green);
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+    .eq-bar {
+      width: 3px;
+      background: var(--sp-green);
+      border-radius: 999px;
+      animation: eqBounce 0.8s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Ensure the YouTube iframe container stays visible so browsers never throttle audio */
+    #yt-player-slot iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0 !important;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-black text-white select-none">
+
+  <!-- MAIN WORKSPACE GRID -->
+  <div class="flex-1 flex min-h-0 gap-2 p-2 pb-0">
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="left-sidebar" class="hidden md:flex flex-col w-72 lg:w-80 flex-shrink-0 gap-2 min-h-0">
+      <!-- Primary Navigation -->
+      <nav class="bg-[#121212] rounded-xl p-3 flex flex-col gap-1 border border-white/5">
+        <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-white/5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#1DB954] text-black font-black flex items-center justify-center text-sm shadow">S</span>
+            <div>
+              <p class="text-sm font-extrabold leading-none tracking-tight">Spotify 2026</p>
+              <p class="text-[10px] text-[#b3b3b3] leading-tight">Automated Web Player</p>
+            </div>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#1DB954] font-bold">24 Albums</span>
+        </div>
+
+        <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-bold text-white bg-white/10 transition text-left">
+          <span>🏠</span><span>Home</span>
+        </button>
+        <button onclick="navigateTo('search')" data-nav="search" class="nav-btn flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white hover:bg-white/5 transition text-left">
+          <span>🔍</span><span>Search</span>
+        </button>
+        <button onclick="navigateTo('library')" data-nav="library" class="nav-btn flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white hover:bg-white/5 transition text-left">
+          <span>📚</span><span>Your Library</span>
+        </button>
+        <button onclick="navigateTo('daylist')" data-nav="daylist" class="nav-btn flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white hover:bg-white/5 transition text-left">
+          <span>🌅</span><span>Daylist</span>
+        </button>
+        <button onclick="navigateTo('blend')" data-nav="blend" class="nav-btn flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-bold text-[#b3b3b3] hover:text-white hover:bg-white/5 transition text-left">
+          <span>🧬</span><span>Blend</span>
+        </button>
+      </nav>
+
+      <!-- Library & Offline Mode Toggle -->
+      <section class="bg-[#121212] rounded-xl flex-1 flex flex-col min-h-0 border border-white/5">
+        <div class="p-3 pb-2 border-b border-white/5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#b3b3b3]">Album Playlists</h2>
+            <button onclick="openImportModal()" class="text-[11px] font-bold text-[#1DB954] hover:underline">+ Import</button>
+          </div>
+          <button id="sidebar-offline-toggle" onclick="toggleOfflineMode()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#181818] hover:bg-[#242424] border border-white/10 transition text-xs font-bold">
+            <span class="flex items-center gap-2">
+              <span id="offline-dot" class="w-2 h-2 rounded-full bg-[#1DB954]"></span>
+              <span id="offline-toggle-label">Online Mode (YT + MP3)</span>
+            </span>
+            <span id="offline-vault-count" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#b3b3b3]">0 saved</span>
+          </button>
+        </div>
+
+        <div id="sidebar-playlists" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1"></div>
+      </section>
+    </aside>
+
+    <!-- CENTER CONTENT AREA -->
+    <main class="flex-1 bg-[#121212] rounded-xl flex flex-col min-h-0 min-w-0 border border-white/5 overflow-hidden relative">
+
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 bg-[#121212]/90 backdrop-blur-md border-b border-white/5 px-3 md:px-5 py-3 flex items-center gap-2 md:gap-3">
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileDrawer()" class="md:hidden w-9 h-9 rounded-full bg-[#242424] flex items-center justify-center text-sm flex-shrink-0" title="Menu">☰</button>
+
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#b3b3b3] text-xs">🔍</span>
+          <input id="global-search-input" type="text" placeholder="Search 24 albums, artists, or songs..." oninput="handleSearchInput(this.value)" onfocus="if (state.currentView !== 'search') navigateTo('search')" class="w-full bg-[#242424] hover:bg-[#2a2a2a] focus:bg-[#2a2a2a] text-white placeholder-[#8e8e8e] text-xs md:text-sm rounded-full pl-9 pr-4 py-2 outline-none border border-transparent focus:border-white/20 transition" />
+        </div>
+
+        <!-- Status & Actions -->
+        <div class="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
+          <button id="top-status-pill" onclick="toggleOfflineMode()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#1DB954]/15 text-[#1DB954] border border-[#1DB954]/30 hover:bg-[#1DB954]/25 transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1DB954]"></span>
+            <span>Online</span>
+          </button>
+
+          <button onclick="openImportModal()" class="px-3 py-1.5 rounded-full text-[11px] md:text-xs font-extrabold bg-[#1DB954] hover:bg-[#1ed760] text-black transition shadow">
+            + Import YT / MP3
+          </button>
+
+          <button id="ai-dj-btn" onclick="toggleAiDj()" class="px-3 py-1.5 rounded-full text-[11px] md:text-xs font-bold bg-[#242424] hover:bg-[#2f2f2f] text-white border border-white/10 transition flex items-center gap-1.5" title="AI DJ X Commentary">
+            <span>🎙️</span>
+            <span class="hidden lg:inline">AI DJ "X"</span>
+          </button>
+
+          <button onclick="openWrappedModal()" class="px-3 py-1.5 rounded-full text-[11px] md:text-xs font-bold bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white transition shadow">
+            <span class="hidden sm:inline">Wrapped 2026</span>
+            <span class="sm:hidden">🎁</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NON-SKIPPING PLAYBACK STATUS / ERROR RECOVERY BANNER -->
+      <div id="playback-status-banner" class="hidden mx-3 md:mx-5 mt-3 p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base flex-shrink-0">⚠️</span>
+          <p id="playback-status-text" class="text-amber-100 font-medium truncate">This YouTube video may restrict embedding.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button onclick="openSwapYtModalForCurrent()" class="px-2.5 py-1 rounded-full bg-white text-black font-bold hover:bg-neutral-200 transition">Swap YT</button>
+          <button onclick="triggerAttachMp3ForCurrent()" class="px-2.5 py-1 rounded-full bg-[#1DB954] text-black font-bold hover:bg-[#1ed760] transition">Attach Local .MP3</button>
+          <button onclick="dismissStatusBanner()" class="px-2 py-1 rounded-full bg-white/10 text-white hover:bg-white/20 transition">✕</button>
+        </div>
+      </div>
+
+      <!-- SCROLLABLE MAIN VIEW -->
+      <div id="main-view" class="flex-1 overflow-y-auto p-3 md:p-5 pb-10"></div>
+    </main>
+
+    <!-- RIGHT PANEL: VISIBLE NOW PLAYING / VIDEO MINI-CARD + LIVE JAM QUEUE -->
+    <aside id="right-panel" class="hidden xl:flex flex-col w-80 flex-shrink-0 bg-[#121212] rounded-xl border border-white/5 overflow-hidden min-h-0">
+      <div class="p-3 border-b border-white/5 flex items-center justify-between">
+        <div class="flex items-center gap-1 bg-[#181818] p-1 rounded-lg">
+          <button onclick="setRightTab('nowplaying')" id="tab-nowplaying" class="px-2.5 py-1 rounded-md text-xs font-bold bg-white/15 text-white transition">Now Playing</button>
+          <button onclick="setRightTab('jam')" id="tab-jam" class="px-2.5 py-1 rounded-md text-xs font-bold text-[#b3b3b3] hover:text-white transition">Live Jam</button>
+        </div>
+        <span class="text-[10px] font-bold text-[#1DB954] uppercase tracking-wider">Studio Engine</span>
+      </div>
+
+      <!-- Visible YouTube IFrame Slot (Always kept in DOM & visible on desktop/mini-window) -->
+      <div class="p-3 pb-0">
+        <div id="video-mini-card" class="rounded-xl bg-black border border-white/10 overflow-hidden shadow-lg">
+          <div class="aspect-video w-full bg-neutral-950 relative" id="yt-player-slot">
+            <div id="youtube-iframe-target" class="w-full h-full"></div>
+            <div id="offline-mp3-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-emerald-900/90 via-neutral-950 to-black flex flex-col items-center justify-center p-4 text-center">
+              <div class="text-4xl mb-2">💿</div>
+              <p class="text-xs font-extrabold text-[#1DB954] uppercase tracking-wider">Offline MP3 Audio Active</p>
+              <p id="offline-mp3-overlay-title" class="text-sm font-bold text-white mt-1 line-clamp-1">Local Track</p>
+            </div>
+          </div>
+          <div class="px-3 py-2 bg-[#181818] flex items-center justify-between gap-2 text-[11px]">
+            <span id="player-engine-badge" class="font-bold text-[#b3b3b3]">YouTube IFrame Ready</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openSwapYtModalForCurrent()" class="text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-bold text-white">Swap YT</button>
+              <button onclick="triggerAttachMp3ForCurrent()" class="text-[10px] px-2 py-0.5 rounded bg-[#1DB954]/20 hover:bg-[#1DB954]/30 font-bold text-[#1DB954]">+ MP3</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="right-panel-body" class="flex-1 overflow-y-auto p-3 flex flex-col gap-3"></div>
+    </aside>
   </div>
+
+  <!-- BOTTOM PLAYER BAR -->
+  <footer class="h-[88px] md:h-[92px] bg-black border-t border-white/10 px-3 md:px-4 flex items-center justify-between gap-2 md:gap-4 flex-shrink-0 z-30">
+    <!-- Left: Current Track -->
+    <div class="flex items-center gap-3 w-[32%] min-w-0">
+      <div id="footer-cover" class="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gradient-to-br from-indigo-600 to-black flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden shadow-lg border border-white/10">
+        📻
+      </div>
+      <div class="min-w-0">
+        <p id="footer-title" class="text-xs md:text-sm font-bold text-white truncate">Everytime</p>
+        <p id="footer-artist" class="text-[11px] text-[#b3b3b3] truncate">Chen & Punch</p>
+        <p id="footer-source-label" class="text-[10px] text-[#1DB954] font-semibold truncate">Online • YouTube</p>
+      </div>
+      <button id="footer-like-btn" onclick="toggleLikeCurrent()" class="hidden sm:flex w-8 h-8 rounded-full items-center justify-center hover:bg-white/10 transition text-sm flex-shrink-0" title="Like">🤍</button>
+    </div>
+
+    <!-- Center: Controls & Seek -->
+    <div class="flex flex-col items-center gap-1.5 w-[44%] max-w-xl">
+      <div class="flex items-center gap-2 md:gap-4">
+        <button id="btn-shuffle" onclick="toggleShuffle()" class="text-[#b3b3b3] hover:text-white text-xs md:text-sm transition" title="Shuffle">🔀</button>
+        <button onclick="prevTrack()" class="text-[#b3b3b3] hover:text-white text-sm md:text-base transition" title="Previous">⏮</button>
+        <button id="btn-play-pause" onclick="togglePlayPause()" class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white hover:scale-105 text-black font-black flex items-center justify-center text-sm md:text-base transition shadow-lg" title="Play / Pause">▶</button>
+        <button onclick="nextTrack(true)" class="text-[#b3b3b3] hover:text-white text-sm md:text-base transition" title="Next">⏭</button>
+        <button id="btn-repeat" onclick="toggleRepeat()" class="text-[#b3b3b3] hover:text-white text-xs md:text-sm transition" title="Repeat">🔁</button>
+      </div>
+      <div class="w-full flex items-center gap-2">
+        <span id="time-current" class="text-[10px] text-[#b3b3b3] w-8 text-right tabular-nums">0:00</span>
+        <input id="seek-slider" type="range" min="0" max="100" value="0" oninput="handleSeekInput(this.value)" class="flex-1" />
+        <span id="time-total" class="text-[10px] text-[#b3b3b3] w-8 tabular-nums">3:31</span>
+      </div>
+    </div>
+
+    <!-- Right: Volume, Connect & Video Toggle -->
+    <div class="flex items-center justify-end gap-2 w-[24%]">
+      <button onclick="toggleVideoMiniWindow()" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-bold transition hidden sm:inline-flex items-center gap-1" title="Toggle Video Mini-Window">
+        <span>📺</span>
+        <span class="hidden lg:inline">Video</span>
+      </button>
+      <button onclick="openConnectModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sm transition" title="Spotify Connect">📡</button>
+      <button onclick="toggleMute()" id="btn-mute" class="hidden md:flex w-8 h-8 rounded-full hover:bg-white/10 items-center justify-center text-sm transition" title="Mute">🔊</button>
+      <input id="volume-slider" type="range" min="0" max="100" value="85" oninput="handleVolumeChange(this.value)" class="hidden md:block w-20 lg:w-24" />
+    </div>
+  </footer>
+
+  <!-- MOBILE DRAWER -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm md:hidden">
+    <div class="w-72 max-w-[85vw] h-full bg-[#121212] p-3 flex flex-col border-r border-white/10">
+      <div class="flex items-center justify-between pb-3 mb-2 border-b border-white/10">
+        <span class="font-extrabold text-sm">Spotify 2026</span>
+        <button onclick="toggleMobileDrawer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex flex-col gap-1 mb-3">
+        <button onclick="navigateTo('home'); toggleMobileDrawer();" class="px-3 py-2 rounded-lg text-left text-sm font-bold hover:bg-white/10">🏠 Home</button>
+        <button onclick="navigateTo('search'); toggleMobileDrawer();" class="px-3 py-2 rounded-lg text-left text-sm font-bold hover:bg-white/10">🔍 Search</button>
+        <button onclick="navigateTo('library'); toggleMobileDrawer();" class="px-3 py-2 rounded-lg text-left text-sm font-bold hover:bg-white/10">📚 Your Library</button>
+        <button onclick="navigateTo('daylist'); toggleMobileDrawer();" class="px-3 py-2 rounded-lg text-left text-sm font-bold hover:bg-white/10">🌅 Daylist</button>
+        <button onclick="navigateTo('blend'); toggleMobileDrawer();" class="px-3 py-2 rounded-lg text-left text-sm font-bold hover:bg-white/10">🧬 Blend</button>
+      </div>
+      <button onclick="toggleOfflineMode()" class="mb-2 px-3 py-2 rounded-lg bg-[#181818] border border-white/10 text-xs font-bold text-left">
+        Toggle Online / Offline Mode
+      </button>
+      <div id="mobile-playlists" class="flex-1 overflow-y-auto flex flex-col gap-1"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN HTML5 AUDIO & FILE INPUTS -->
+  <audio id="local-mp3-audio" preload="auto" playsinline></audio>
+  <input id="attach-mp3-input" type="file" accept="audio/*,.mp3" class="hidden" onchange="handleAttachMp3File(this.files)" />
+
+  <!-- IMPORT YOUTUBE / OFFLINE MP3 MODAL -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-lg p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">Import YouTube / Offline MP3</h3>
+        <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-3 mb-5">
+        <label class="block text-xs font-bold text-[#b3b3b3]">YouTube URL or Video ID</label>
+        <input id="yt-import-url" type="text" placeholder="https://youtu.be/Vj-JE5IbdCw or Vj-JE5IbdCw" class="w-full bg-[#242424] rounded-lg px-3 py-2 text-sm outline-none border border-white/10 focus:border-[#1DB954]" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="yt-import-title" type="text" placeholder="Track Title" class="bg-[#242424] rounded-lg px-3 py-2 text-xs outline-none border border-white/10 focus:border-[#1DB954]" />
+          <input id="yt-import-artist" type="text" placeholder="Artist Name" class="bg-[#242424] rounded-lg px-3 py-2 text-xs outline-none border border-white/10 focus:border-[#1DB954]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="yt-import-album" type="text" placeholder="Album / Collection" class="bg-[#242424] rounded-lg px-3 py-2 text-xs outline-none border border-white/10 focus:border-[#1DB954]" />
+          <select id="yt-import-playlist" class="bg-[#242424] rounded-lg px-3 py-2 text-xs outline-none border border-white/10"></select>
+        </div>
+        <button onclick="submitYouTubeImport()" class="w-full py-2.5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-extrabold text-xs transition">Add YouTube Track</button>
+      </div>
+
+      <div class="border-t border-white/10 pt-4">
+        <p class="text-xs font-bold text-[#b3b3b3] mb-2">Offline Local MP3 Upload (Saved in IndexedDB)</p>
+        <div ondragover="event.preventDefault(); this.classList.add('border-[#1DB954]');" ondragleave="this.classList.remove('border-[#1DB954]');" ondrop="handleMP3Drop(event)" class="border-2 border-dashed border-white/20 rounded-xl p-5 text-center hover:border-[#1DB954] transition">
+          <p class="text-xs text-[#b3b3b3] mb-2">Drag & drop `.mp3` files here or choose files below</p>
+          <label class="inline-block px-4 py-2 rounded-full bg-white text-black font-bold text-xs cursor-pointer hover:bg-neutral-200 transition">
+            Choose MP3 Files
+            <input type="file" accept="audio/*,.mp3" multiple class="hidden" onchange="handleMP3Files(this.files)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWAP YT ID MODAL -->
+  <div id="swap-yt-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-md p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold">Swap YouTube Video ID</h3>
+        <button onclick="closeSwapYtModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <p id="swap-yt-track-label" class="text-xs text-[#b3b3b3] mb-3">Replace the YouTube link for this track with an embeddable audio/lyric video.</p>
+      <input id="swap-yt-input" type="text" placeholder="Paste YouTube URL or 11-char video ID" class="w-full bg-[#242424] rounded-lg px-3 py-2 text-sm outline-none border border-white/10 focus:border-[#1DB954] mb-3" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeSwapYtModal()" class="px-4 py-2 rounded-full bg-white/10 text-xs font-bold">Cancel</button>
+        <button onclick="confirmSwapYtId()" class="px-4 py-2 rounded-full bg-[#1DB954] text-black text-xs font-extrabold">Save & Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPOTIFY CONNECT MODAL -->
+  <div id="connect-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold flex items-center gap-2"><span>📡</span> Spotify Connect</h3>
+        <button onclick="closeConnectModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-[#b3b3b3] mb-3">Hand off playback seamlessly between devices:</p>
+      <div id="connect-devices-list" class="flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- SPOTIFY WRAPPED 2026 MODAL -->
+  <div id="wrapped-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-purple-900 via-[#121212] to-emerald-950 border border-white/15 rounded-3xl w-full max-w-md p-6 shadow-2xl text-center relative animate-slide-up">
+      <button onclick="closeWrappedModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-[#1DB954] mb-2">Spotify Wrapped 2026</div>
+      <div id="wrapped-slide-content" class="min-h-[220px] flex flex-col items-center justify-center"></div>
+      <div class="flex items-center justify-between mt-5">
+        <button onclick="prevWrappedSlide()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">← Back</button>
+        <div id="wrapped-dots" class="flex gap-1.5"></div>
+        <button onclick="nextWrappedSlide()" class="px-4 py-2 rounded-full bg-[#1DB954] text-black text-xs font-extrabold">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
 
   <script>
     /*************************************************************************
-     * 1. INDEXEDDB OFFLINE MP3 VAULT (PERSISTS ACROSS RELOADS & OFFLINE)
+     * 1. INDEXEDDB OFFLINE MP3 VAULT (PERSISTS ACROSS REFRESHES)
      *************************************************************************/
     class OfflineAudioStore {
       constructor() {
@@ -43,79 +432,105 @@
         this.storeName = 'mp3Files';
         this.db = null;
         this.savedIds = new Set();
+        this.urlCache = new Map();
       }
 
       async init() {
         if (!('indexedDB' in window)) return;
         return new Promise((resolve) => {
-          const req = indexedDB.open(this.dbName, 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(this.storeName)) {
-              db.createObjectStore(this.storeName, { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = async (e) => {
-            this.db = e.target.result;
-            await this.refreshSavedIds();
+          try {
+            const req = indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.storeName)) {
+                db.createObjectStore(this.storeName, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = async (e) => {
+              this.db = e.target.result;
+              await this.refreshSavedIds();
+              resolve();
+            };
+            req.onerror = () => resolve();
+          } catch (err) {
             resolve();
-          };
-          req.onerror = () => resolve();
+          }
         });
       }
 
       async refreshSavedIds() {
         if (!this.db) return;
         return new Promise((resolve) => {
-          const tx = this.db.transaction(this.storeName, 'readonly');
-          const store = tx.objectStore(this.storeName);
-          const req = store.getAllKeys();
-          req.onsuccess = () => {
-            this.savedIds = new Set(req.result || []);
-            updateOfflineVaultCounter();
+          try {
+            const tx = this.db.transaction(this.storeName, 'readonly');
+            const store = tx.objectStore(this.storeName);
+            const req = store.getAllKeys();
+            req.onsuccess = () => {
+              this.savedIds = new Set(req.result || []);
+              updateOfflineVaultCounter();
+              resolve();
+            };
+            req.onerror = () => resolve();
+          } catch (err) {
             resolve();
-          };
-          req.onerror = () => resolve();
+          }
         });
       }
 
       async saveFile(trackId, fileOrBlob, meta = {}) {
         if (!this.db) return false;
         return new Promise((resolve) => {
-          const tx = this.db.transaction(this.storeName, 'readwrite');
-          const store = tx.objectStore(this.storeName);
-          const req = store.put({
-            id: trackId,
-            blob: fileOrBlob,
-            name: fileOrBlob.name || meta.title || trackId,
-            type: fileOrBlob.type || 'audio/mpeg',
-            savedAt: Date.now(),
-            ...meta
-          });
-          req.onsuccess = () => {
-            this.savedIds.add(trackId);
-            updateOfflineVaultCounter();
-            resolve(true);
-          };
-          req.onerror = () => resolve(false);
+          try {
+            const tx = this.db.transaction(this.storeName, 'readwrite');
+            const store = tx.objectStore(this.storeName);
+            const req = store.put({
+              id: trackId,
+              blob: fileOrBlob,
+              name: fileOrBlob.name || meta.title || trackId,
+              type: fileOrBlob.type || 'audio/mpeg',
+              savedAt: Date.now(),
+              ...meta
+            });
+            req.onsuccess = () => {
+              this.savedIds.add(trackId);
+              if (this.urlCache.has(trackId)) {
+                URL.revokeObjectURL(this.urlCache.get(trackId));
+                this.urlCache.delete(trackId);
+              }
+              updateOfflineVaultCounter();
+              resolve(true);
+            };
+            req.onerror = () => resolve(false);
+          } catch (err) {
+            resolve(false);
+          }
         });
       }
 
       async getBlobUrl(trackId) {
+        if (this.urlCache.has(trackId)) {
+          return this.urlCache.get(trackId);
+        }
         if (!this.db) return null;
         return new Promise((resolve) => {
-          const tx = this.db.transaction(this.storeName, 'readonly');
-          const store = tx.objectStore(this.storeName);
-          const req = store.get(trackId);
-          req.onsuccess = () => {
-            const rec = req.result;
-            if (rec && rec.blob) {
-              resolve(URL.createObjectURL(rec.blob));
-            } else {
-              resolve(null);
-            }
-          };
-          req.onerror = () => resolve(null);
+          try {
+            const tx = this.db.transaction(this.storeName, 'readonly');
+            const store = tx.objectStore(this.storeName);
+            const req = store.get(trackId);
+            req.onsuccess = () => {
+              const rec = req.result;
+              if (rec && rec.blob) {
+                const url = URL.createObjectURL(rec.blob);
+                this.urlCache.set(trackId, url);
+                resolve(url);
+              } else {
+                resolve(null);
+              }
+            };
+            req.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
         });
       }
 
@@ -134,597 +549,471 @@
     }
 
     /*************************************************************************
-     * 2. FULL 24-ALBUM STUDIO DISCOGRAPHY CATALOG (INCLUDING BGYO LOCAL)
+     * 2. ALL 24 ALBUM PLAYLISTS & EXACT YOUTUBE VIDEO IDS
      *************************************************************************/
     const STUDIO_PLAYLIST_SPECS = [
       {
         id: 'pl-kdrama',
-        albumId: 'alb-kdrama',
-        artistKey: 'KDRAMA',
         artistName: 'KDrama OST',
         name: 'KDrama Album Playlist',
         subtitle: 'Everytime, Stand by Me, Crush, Say Yes, Talk Love & Stay with Me',
         emoji: '🎬',
-        year: 'OST',
+        genre: 'OST',
         gradient: 'from-indigo-600 via-violet-900 to-black',
-        bannerGradient: 'from-indigo-700 via-violet-950 to-[#121212]',
-        bio: 'Iconic K-Drama soundtrack vocals featuring Chen & Punch, SHINee, Loco & Punch, K.Will, and Chanyeol.',
         tracks: [
-          ['kd-everytime', 'Everytime', 'Chen & Punch', 'Vj-JE5IbdCw', 'W0cs6ciCt_k', '📻'],
-          ['kd-standbyme', 'Stand by Me', 'SHINee', 'W0cs6ciCt_k', 'Vj-JE5IbdCw', '✨'],
-          ['kd-crush', 'Crush', 'KDrama OST', 'f0EoRGFcMc4', 'Vj-JE5IbdCw', '🎼'],
-          ['kd-sayyes', 'Say Yes', 'Loco, Punch', 'pcKR0LPwoYs', 'Vj-JE5IbdCw', '🌙'],
-          ['kd-talklove', 'Talk Love', 'K.Will', '6GC8JF2FOgA', 'Vj-JE5IbdCw', '🎧'],
-          ['kd-staywithme', 'Stay with Me', 'Chanyeol & Punch', 'elHxX3Qj27w', 'Vj-JE5IbdCw', '🕯️']
+          ['kd-everytime', 'Everytime', 'Chen & Punch', 'Vj-JE5IbdCw', '📻'],
+          ['kd-standbyme', 'Stand by Me', 'Shinee', 'W0cs6ciCt_k', '✨'],
+          ['kd-crush', 'Crush', 'KDrama OST', 'f0EoRGFcMc4', '🎼'],
+          ['kd-sayyes', 'Say Yes', 'Loco, Punch', 'pcKR0LPwoYs', '🌙'],
+          ['kd-talklove', 'Talk Love', 'K. Will', '6GC8JF2FOgA', '🎧'],
+          ['kd-staywithme', 'Stay with Me', 'Chanyeol & Punch', 'elHxX3Qj27w', '🕯️']
         ]
       },
       {
         id: 'pl-momoland',
-        albumId: 'alb-momoland',
-        artistKey: 'MOMOLAND',
-        artistName: 'MOMOLAND',
+        artistName: 'Momoland',
         name: 'Momoland Album Playlist',
-        subtitle: 'Boom Boom, Baam, I\'m So Hot, Banana Cha Cha, Thumbs Up & more',
+        subtitle: "Boom Boom, Baam, I'm so hot, Banana Cha Cha, Thumbs Up & more",
         emoji: '💃',
-        year: 'K-Pop',
+        genre: 'K-Pop',
         gradient: 'from-pink-500 via-rose-800 to-black',
-        bannerGradient: 'from-pink-600 via-rose-950 to-[#121212]',
-        bio: 'High-energy K-Pop hooks and viral dance anthems from MOMOLAND.',
         tracks: [
-          ['mm-boomboom', 'Boom Boom', 'MOMOLAND', 'JQGRg8XBnB4', 'txWmd7QKFe8', '💥'],
-          ['mm-baam', 'Baam', 'MOMOLAND', 'txWmd7QKFe8', 'JQGRg8XBnB4', '⚡'],
-          ['mm-imsohot', 'I\'m So Hot', 'MOMOLAND', 'tsN-MkpiZB0', 'JQGRg8XBnB4', '🔥'],
-          ['mm-bananachacha', 'Banana Cha Cha', 'MOMOLAND', 'KpX8DDN9SrA', 'JQGRg8XBnB4', '🍌'],
-          ['mm-thumbsup', 'Thumbs Up', 'MOMOLAND', 'TbuP2ypiTRc', 'JQGRg8XBnB4', '👍'],
-          ['mm-wrapme', 'Wrap Me in Plastic', 'MOMOLAND', 'ReJH1psuB1Q', 'JQGRg8XBnB4', '🎀'],
-          ['mm-yummy', 'Yummy Yummy Love', 'MOMOLAND', 'crUnaCpci2U', 'JQGRg8XBnB4', '🍬'],
-          ['mm-readyornot', 'Ready or Not', 'MOMOLAND', 'MsNH0qBoJQs', 'JQGRg8XBnB4', '🎶'],
-          ['mm-freeze', 'Freeze', 'MOMOLAND', 'ywAXliT2wKk', 'JQGRg8XBnB4', '❄️'],
-          ['mm-wonderfullove', 'Wonderful Love', 'MOMOLAND', 'TkSv0TkvTRs', 'JQGRg8XBnB4', '💖'],
-          ['mm-tikitaka', 'Tiki Taka', 'MOMOLAND', 'HbtGLUuMe7s', 'JQGRg8XBnB4', '⚽'],
-          ['mm-jankoongkwang', 'Jan Koong Kwang', 'MOMOLAND', 'sE3z5Wjcw7E', 'JQGRg8XBnB4', '💓'],
-          ['mm-pinkylove', 'Pinky Love', 'MOMOLAND', 'gZh7Y52Os_k', 'JQGRg8XBnB4', '🩷']
+          ['mm-boomboom', 'Boom Boom', 'Momoland', 'JQGRg8XBnB4', '💥'],
+          ['mm-baam', 'Baam', 'Momoland', 'txWmd7QKFe8', '⚡'],
+          ['mm-imsohot', "I'm so hot", 'Momoland', 'tsN-MkpiZB0', '🔥'],
+          ['mm-bananachacha', 'Banana Cha Cha', 'Momoland', 'KpX8DDN9SrA', '🍌'],
+          ['mm-thumbsup', 'Thumbs Up', 'Momoland', 'TbuP2ypiTRc', '👍'],
+          ['mm-wrapme', 'Wrap me in Plastic', 'Momoland', 'ReJH1psuB1Q', '🎀'],
+          ['mm-yummy', 'Yummy Yummy Love', 'Momoland', 'crUnaCpci2U', '🍬'],
+          ['mm-readyornot', 'Ready or Not', 'Momoland', 'MsNH0qBoJQs', '🎶'],
+          ['mm-freeze', 'Freeze', 'Momoland', 'ywAXliT2wKk', '❄️'],
+          ['mm-wonderfullove', 'Wonderful Love', 'Momoland', 'TkSv0TkvTRs', '💖'],
+          ['mm-tikitaka', 'Tiki Taka', 'Momoland', 'HbtGLUuMe7s', '⚽'],
+          ['mm-jankoongkwang', 'Jan Koong Kwang', 'Momoland', 'sE3z5Wjcw7E', '💓'],
+          ['mm-pinkylove', 'Pinky Love', 'Momoland', 'gZh7Y52Os_k', '🩷']
         ]
       },
       {
         id: 'pl-gat',
-        albumId: 'alb-gat',
-        artistKey: 'GAT',
         artistName: 'GAT',
         name: 'GAT Album Playlist',
         subtitle: 'Daleng-Dale',
         emoji: '🎬',
-        year: 'P-Pop',
+        genre: 'P-Pop',
         gradient: 'from-fuchsia-600 via-purple-900 to-black',
-        bannerGradient: 'from-fuchsia-700 via-purple-950 to-[#121212]',
-        bio: 'Featured P-Pop studio entry with Daleng-Dale.',
         tracks: [
-          ['gat-dalengdale', 'Daleng-Dale', 'GAT', '0A8NQfhzcsM', 'Vj-JE5IbdCw', '🎬']
+          ['gat-dalengdale', 'Daleng-Dale', 'GAT', '0A8NQfhzcsM', '🎬']
         ]
       },
       {
         id: 'pl-bts',
-        albumId: 'alb-bts',
-        artistKey: 'BTS',
         artistName: 'BTS',
         name: 'BTS Album Playlist',
         subtitle: 'Swim, 2.0, Dynamite, Butter, Boy with Luv, Mic Drop, Spring Day & more',
         emoji: '💜',
-        year: 'Anthology',
+        genre: 'K-Pop',
         gradient: 'from-purple-600 via-indigo-900 to-black',
-        bannerGradient: 'from-purple-700 via-indigo-950 to-[#121212]',
-        bio: 'Comprehensive BTS discography collection spanning eras, unit/solo spotlights, and global anthems.',
         tracks: [
-          ['bts-swim', 'Swim', 'BTS', 'b4iVv91Z6lY', 'gdZLi9oWNZg', '🌊'],
-          ['bts-20', '2.0', 'BTS', '_gyultVTesk', 'gdZLi9oWNZg', '💿'],
-          ['bts-dynamite', 'Dynamite', 'BTS', 'gdZLi9oWNZg', 'WMweEpGlu_U', '🧨'],
-          ['bts-hooligan', 'Hooligan', 'BTS', 'diBO0gMuTXo', 'gdZLi9oWNZg', '🕶️'],
-          ['bts-bodytobody', 'Body to Body', 'BTS', 'RBaSiVjtKR4', 'gdZLi9oWNZg', '🎶'],
-          ['bts-normal', 'Normal', 'BTS', 'GEk4jHwfFTA', 'gdZLi9oWNZg', '🎧'],
-          ['bts-butter', 'Butter', 'BTS', 'WMweEpGlu_U', 'gdZLi9oWNZg', '🧈'],
-          ['bts-boywithluv', 'Boy with Luv', 'BTS', 'XsX3ATc3FbA', 'gdZLi9oWNZg', '🌸'],
-          ['bts-micdrop', 'Mic Drop', 'BTS', 'kTlv5_Bs8aw', 'gdZLi9oWNZg', '🎤'],
-          ['bts-ptd', 'Permission to Dance', 'BTS', 'AVXvYqP_BKA', 'gdZLi9oWNZg', '🕺'],
-          ['bts-idol', 'Idol', 'BTS', 'pBuZEGYXA6E', 'gdZLi9oWNZg', '🐯'],
-          ['bts-on', 'ON', 'BTS', 'gwMa6gpoE9I', 'gdZLi9oWNZg', '🥁'],
-          ['bts-fakelove', 'Fake Love', 'BTS', '7C2z4GqqS5E', 'gdZLi9oWNZg', '🖤'],
-          ['bts-lifegoeson', 'Life Goes On', 'BTS', '-5q5mZbe3V8', 'gdZLi9oWNZg', '🌿'],
-          ['bts-boyinluv', 'Boy In Luv', 'BTS', 'm8MfJg68oCs', 'gdZLi9oWNZg', '💌'],
-          ['bts-bst', 'Blood Sweat & Tears', 'BTS', 'hmE9f-TEutc', 'gdZLi9oWNZg', '🍷'],
-          ['bts-seven', 'Seven', 'BTS', 'QU9c0053UAU', 'gdZLi9oWNZg', '7️⃣'],
-          ['bts-makeitright', 'Make it Right', 'BTS', 'eXBu09fwe3I', 'gdZLi9oWNZg', '✨'],
-          ['bts-fire', 'Fire', 'BTS', '4ujQOR2DMFM', 'gdZLi9oWNZg', '🔥'],
-          ['bts-dope', 'Dope', 'BTS', 'BVwAVbKYYeM', 'gdZLi9oWNZg', '🎷'],
-          ['bts-anpanman', 'Anpanman', 'BTS', 'EFHeeRIDAsg', 'gdZLi9oWNZg', '🦸'],
-          ['bts-nottoday', 'Not Today', 'BTS', '9DwzBICPhdM', 'gdZLi9oWNZg', '🛡️'],
-          ['bts-saveme', 'Save Me', 'BTS', 'GZjt_sA2eso', 'gdZLi9oWNZg', '☁️'],
-          ['bts-savagelove', 'Savage Love', 'BTS', 'qvu4nPMyl3U', 'gdZLi9oWNZg', '🎵'],
-          ['bts-springday', 'Spring Day', 'BTS', 'xEeFrLSkMm8', 'gdZLi9oWNZg', '❄️'],
-          ['bts-nomoredream', 'No More Dream', 'BTS', 'rBG5L7UsUxA', 'gdZLi9oWNZg', '🚀'],
-          ['bts-yettocome', 'Yet to Come', 'BTS', 'Kh0OF8ZE8co', 'gdZLi9oWNZg', '🏜️'],
-          ['bts-foryouth', 'For Youth', 'BTS', 'PCupTKYKpmE', 'gdZLi9oWNZg', '💜'],
-          ['bts-myuniverse', 'My Universe', 'BTS', 'TaZkqPK0sbw', 'gdZLi9oWNZg', '🌌'],
-          ['bts-bornsinger', 'Born Singer', 'BTS', 'TbjUXK2M5n8', 'gdZLi9oWNZg', '🎙️'],
-          ['bts-bluegrey', 'Blue & Grey', 'BTS', 'amnspvOH-EE', 'gdZLi9oWNZg', '🌧️'],
-          ['bts-stay', 'Stay', 'BTS', 'evBAiaYal1o', 'gdZLi9oWNZg', '💫'],
-          ['bts-home', 'Home', 'BTS', 'ghJURdZKq3I', 'gdZLi9oWNZg', '🏡'],
-          ['bts-filter', 'Filter', 'BTS', 'dNUnnb8F-Cw', 'gdZLi9oWNZg', '🎭'],
-          ['bts-mytime', 'My Time', 'BTS', 'a_zk4JFK43g', 'gdZLi9oWNZg', '⏳'],
-          ['bts-dna', 'DNA', 'BTS', 'SxAvr92fRg4', 'gdZLi9oWNZg', '🧬']
+          ['bts-swim', 'Swim', 'BTS', 'b4iVv91Z6lY', '🌊'],
+          ['bts-20', '2.0', 'BTS', '_gyultVTesk', '💿'],
+          ['bts-dynamite', 'Dynamite', 'BTS', 'gdZLi9oWNZg', '🧨'],
+          ['bts-hooligan', 'Hooligan', 'BTS', 'diBO0gMuTXo', '🕶️'],
+          ['bts-bodytobody', 'Body to Body', 'BTS', 'RBaSiVjtKR4', '🎶'],
+          ['bts-normal', 'Normal', 'BTS', 'GEk4jHwfFTA', '🎧'],
+          ['bts-butter', 'Butter', 'BTS', 'WMweEpGlu_U', '🧈'],
+          ['bts-boywithluv', 'Boy with Luv', 'BTS', 'XsX3ATc3FbA', '🌸'],
+          ['bts-micdrop', 'Mic Drop', 'BTS', 'kTlv5_Bs8aw', '🎤'],
+          ['bts-ptd', 'Permission to Dance', 'BTS', 'AVXvYqP_BKA', '🕺'],
+          ['bts-idol', 'Idol', 'BTS', 'pBuZEGYXA6E', '🐯'],
+          ['bts-on', 'ON', 'BTS', 'gwMa6gpoE9I', '🥁'],
+          ['bts-fakelove', 'Fake Love', 'BTS', '7C2z4GqqS5E', '🖤'],
+          ['bts-lifegoeson', 'Life Goes On', 'BTS', '-5q5mZbe3V8', '🌿'],
+          ['bts-boyinluv', 'Boy In Luv', 'BTS', 'm8MfJg68oCs', '💌'],
+          ['bts-bst', 'Blood Sweat & Tears', 'BTS', 'hmE9f-TEutc', '🍷'],
+          ['bts-seven', 'Seven', 'BTS', 'QU9c0053UAU', '7️⃣'],
+          ['bts-makeitright', 'Make it Right', 'BTS', 'eXBu09fwe3I', '✨'],
+          ['bts-fire', 'Fire', 'BTS', '4ujQOR2DMFM', '🔥'],
+          ['bts-dope', 'Dope', 'BTS', 'BVwAVbKYYeM', '🎷'],
+          ['bts-anpanman', 'Anpanman', 'BTS', 'EFHeeRIDAsg', '🦸'],
+          ['bts-nottoday', 'Not Today', 'BTS', '9DwzBICPhdM', '🛡️'],
+          ['bts-saveme', 'Save Me', 'BTS', 'GZjt_sA2eso', '☁️'],
+          ['bts-savagelove', 'Savage Love', 'BTS', 'qvu4nPMyl3U', '🎵'],
+          ['bts-springday', 'Spring Day', 'BTS', 'xEeFrLSkMm8', '❄️'],
+          ['bts-nomoredream', 'No more dream', 'BTS', 'rBG5L7UsUxA', '🚀'],
+          ['bts-yettocome', 'Yet to come', 'BTS', 'Kh0OF8ZE8co', '🏜️'],
+          ['bts-foryouth', 'For Youth', 'BTS', 'PCupTKYKpmE', '💜'],
+          ['bts-myuniverse', 'My Universe', 'BTS', 'TaZkqPK0sbw', '🌌'],
+          ['bts-bornsinger', 'Born Singer', 'BTS', 'TbjUXK2M5n8', '🎙️'],
+          ['bts-bluegrey', 'Blue & Grey', 'BTS', 'amnspvOH-EE', '🌧️'],
+          ['bts-stay', 'Stay', 'BTS', 'evBAiaYal1o', '💫'],
+          ['bts-home', 'Home', 'BTS', 'ghJURdZKq3I', '🏡'],
+          ['bts-filter', 'Filter', 'BTS', 'dNUnnb8F-Cw', '🎭'],
+          ['bts-mytime', 'My Time', 'BTS', 'a_zk4JFK43g', '⏳'],
+          ['bts-dna', 'DNA', 'BTS', 'SxAvr92fRg4', '🧬']
         ]
       },
       {
         id: 'pl-jungkook',
-        albumId: 'alb-jungkook',
-        artistKey: 'JUNGKOOK',
         artistName: 'Jungkook',
         name: 'Jungkook Album Playlist',
-        subtitle: 'Yes or No, 3D, Still With You, Standing Next to You, Dreamers & more',
+        subtitle: "Yes or No, Please Don't change, 3D, Still with You, Standing Next to You & more",
         emoji: '🐰',
-        year: 'Solo',
+        genre: 'Solo Pop',
         gradient: 'from-sky-600 via-indigo-900 to-black',
-        bannerGradient: 'from-sky-700 via-indigo-950 to-[#121212]',
-        bio: 'Jungkook solo releases, R&B grooves, ballads, and global hits.',
         tracks: [
-          ['jk-yesorno', 'Yes or No', 'Jungkook', 'uOFIcm-L0po', 'sn0viUbmUVU', '🎶'],
-          ['jk-pleasedontchange', 'Please Don\'t Change', 'Jungkook', 'Shz9iLeE6i4', 'sn0viUbmUVU', '✨'],
-          ['jk-3d', '3D', 'Jungkook', 'B1kJ9RnHZ9o', 'sn0viUbmUVU', '🧊'],
-          ['jk-stillwithyou', 'Still With You', 'Jungkook', 'BksBNbTIoPE', 'sn0viUbmUVU', '🌧️'],
-          ['jk-standingnexttoyou', 'Standing Next to You', 'Jungkook', 'sn0viUbmUVU', 'B1kJ9RnHZ9o', '🔥'],
-          ['jk-toosadtodance', 'Too Sad to Dance', 'Jungkook', 'uQ9A0xF7lAM', 'sn0viUbmUVU', '💔'],
-          ['jk-myyou', 'My You', 'Jungkook', '_mimCtVh6e0', 'sn0viUbmUVU', '💜'],
-          ['jk-shotglass', 'Shot Glass of Tears', 'Jungkook', 'vpnQilFlc_4', 'sn0viUbmUVU', '🥃'],
-          ['jk-hateyou', 'Hate You', 'Jungkook', 'tAcKfnf0zv4', 'sn0viUbmUVU', '🖤'],
-          ['jk-somebody', 'Somebody', 'Jungkook', 'ONxOGXC_YNk', 'sn0viUbmUVU', '🎙️'],
-          ['jk-dreamers', 'Dreamers', 'Jungkook', '6qI-va1F5ck', 'sn0viUbmUVU', '🌍'],
-          ['jk-closertoyou', 'Closer to You', 'Jungkook', 'SZzbWTXSGB8', 'sn0viUbmUVU', '🌙']
+          ['jk-yesorno', 'Yes or No', 'Jungkook', 'uOFIcm-L0po', '🎶'],
+          ['jk-pleasedontchange', "Please Don't change", 'Jungkook', 'Shz9iLeE6i4', '✨'],
+          ['jk-3d', '3D', 'Jungkook', 'B1kJ9RnHZ9o', '🧊'],
+          ['jk-stillwithyou', 'Still with You', 'Jungkook', 'BksBNbTIoPE', '🌧️'],
+          ['jk-standingnexttoyou', 'Standing Next to You', 'Jungkook', 'sn0viUbmUVU', '🔥'],
+          ['jk-toosadtodance', 'Too sad to dance', 'Jungkook', 'uQ9A0xF7lAM', '💔'],
+          ['jk-myyou', 'My You', 'Jungkook', '_mimCtVh6e0', '💜'],
+          ['jk-shotglass', 'Shot glass of tears', 'Jungkook', 'vpnQilFlc_4', '🥃'],
+          ['jk-hateyou', 'Hate You', 'Jungkook', 'tAcKfnf0zv4', '🖤'],
+          ['jk-somebody', 'Somebody', 'Jungkook', 'ONxOGXC_YNk', '🎙️'],
+          ['jk-dreamers', 'Dreamers', 'Jungkook', '6qI-va1F5ck', '🌍'],
+          ['jk-closertoyou', 'Closer to you', 'Jungkook', 'SZzbWTXSGB8', '🌙']
         ]
       },
       {
         id: 'pl-anjell',
-        albumId: 'alb-anjell',
-        artistKey: 'ANJELL',
         artistName: 'A.N. Jell',
         name: 'A.N. Jell Album Playlist',
-        subtitle: 'Still, Coming Down from Heaven, Promise',
+        subtitle: 'Still, Coming Down from Heaven & Promise',
         emoji: '🎼',
-        year: 'OST',
+        genre: 'OST',
         gradient: 'from-cyan-700 via-blue-950 to-black',
-        bannerGradient: 'from-cyan-700 via-blue-950 to-[#121212]',
-        bio: 'Classic drama band tracks from A.N. Jell.',
         tracks: [
-          ['anj-still', 'Still', 'A.N. Jell', 'c_nkE-wWcmI', 'zRsN2LboBn0', '🎙️'],
-          ['anj-comingdown', 'Coming Down from Heaven', 'A.N. Jell', 'FfzfdBVc3s0', 'zRsN2LboBn0', '☁️'],
-          ['anj-promise', 'Promise', 'A.N. Jell', 'zRsN2LboBn0', 'c_nkE-wWcmI', '🎶']
+          ['anj-still', 'Still', 'A.N. Jell', 'c_nkE-wWcmI', '🎙️'],
+          ['anj-comingdown', 'Coming Down from Heaven', 'A.N. Jell', 'FfzfdBVc3s0', '☁️'],
+          ['anj-promise', 'Promise', 'A.N. Jell', 'zRsN2LboBn0', '🎶']
         ]
       },
       {
         id: 'pl-despacito',
-        albumId: 'alb-despacito',
-        artistKey: 'DESPACITO',
         artistName: 'Luis Fonsi ft. Daddy Yankee',
         name: 'Despacito Album Playlist',
         subtitle: 'Despacito',
         emoji: '🌴',
-        year: 'Latin Pop',
+        genre: 'Latin Pop',
         gradient: 'from-emerald-600 via-teal-900 to-black',
-        bannerGradient: 'from-emerald-700 via-teal-950 to-[#121212]',
-        bio: 'Global Latin pop radio hit.',
         tracks: [
-          ['des-despacito', 'Despacito', 'Luis Fonsi, Daddy Yankee', 'kJQP7kiw5Fk', 'ekr2nIex040', '🌴']
+          ['des-despacito', 'Despacito', 'Luis Fonsi ft. Daddy Yankee', 'kJQP7kiw5Fk', '🌴']
         ]
       },
       {
         id: 'pl-jlo',
-        albumId: 'alb-jlo',
-        artistKey: 'JLO',
-        artistName: 'Jennifer Lopez',
+        artistName: 'J.Lo',
         name: 'J.Lo Album Playlist',
         subtitle: 'On The Floor',
         emoji: '✨',
-        year: 'Dance Pop',
+        genre: 'Dance Pop',
         gradient: 'from-amber-600 via-rose-900 to-black',
-        bannerGradient: 'from-amber-600 via-rose-950 to-[#121212]',
-        bio: 'Club and pop anthems from J.Lo.',
         tracks: [
-          ['jlo-onthefloor', 'On The Floor', 'Jennifer Lopez', 't4H_Zoh7G5A', 'kJQP7kiw5Fk', '💃']
+          ['jlo-onthefloor', 'On The Floor', 'J.Lo', 't4H_Zoh7G5A', '💃']
         ]
       },
       {
         id: 'pl-bsb',
-        albumId: 'alb-bsb',
-        artistKey: 'BSB',
         artistName: 'Backstreet Boys',
-        name: 'Backstreet Boys Album Playlist (Int\'l Artist)',
-        subtitle: 'I Want It That Way, Everybody, Shape of My Heart, Larger Than Life & more',
+        name: "Backstreet Boys Album Playlist (Int'l Artist)",
+        subtitle: 'I want it that way, As long as you love me, Shape of my heart, Everybody & more',
         emoji: '🎤',
-        year: 'Int\'l',
+        genre: "Int'l Pop",
         gradient: 'from-sky-600 via-blue-900 to-black',
-        bannerGradient: 'from-sky-700 via-blue-950 to-[#121212]',
-        bio: 'Timeless international boy band hits from Backstreet Boys.',
         tracks: [
-          ['bsb-iwantitthatway', 'I Want It That Way', 'Backstreet Boys', '4fndeDfaWCg', '6M6samPEMpM', '🎤'],
-          ['bsb-aslong', 'As Long As You Love Me', 'Backstreet Boys', '0Gl2QnHNpkA', '4fndeDfaWCg', '🎶'],
-          ['bsb-shape', 'Shape of My Heart', 'Backstreet Boys', 'OT5msu-dap8', '4fndeDfaWCg', '💙'],
-          ['bsb-drowning', 'Drowning', 'Backstreet Boys', 'GZXHBgjQjNM', '4fndeDfaWCg', '🌊'],
-          ['bsb-everybody', 'Everybody', 'Backstreet Boys', '6M6samPEMpM', '4fndeDfaWCg', '🕺'],
-          ['bsb-quitplaying', 'Quit Playing Games With My Heart', 'Backstreet Boys', 'Ug88HO2mg44', '4fndeDfaWCg', '💔'],
-          ['bsb-larger', 'Larger Than Life', 'Backstreet Boys', 'MEb2CecR11I', '4fndeDfaWCg', '🚀'],
-          ['bsb-showme', 'Show Me the Meaning of Being Lonely', 'Backstreet Boys', 'aBt8fN7mJNg', '4fndeDfaWCg', '🌙'],
-          ['bsb-getdown', 'Get Down', 'Backstreet Boys', '0LSYuZRSGcY', '4fndeDfaWCg', '🔥'],
-          ['bsb-thecall', 'The Call', 'Backstreet Boys', 'wMOkm57vu0k', '4fndeDfaWCg', '📞'],
-          ['bsb-wevegotit', 'We\'ve Got It Goin\' On', 'Backstreet Boys', 'kHBXPoJhnHQ', '4fndeDfaWCg', '✨'],
-          ['bsb-allihave', 'All I Have to Give', 'Backstreet Boys', 'pj6FCKm8dhM', '4fndeDfaWCg', '🎁'],
-          ['bsb-theone', 'The One', 'Backstreet Boys', 'y3GmKo1awog', '4fndeDfaWCg', '💫'],
-          ['bsb-morethanthat', 'More Than That', 'Backstreet Boys', '1OwfYjemrYw', '4fndeDfaWCg', '💖'],
-          ['bsb-illneverbreak', 'I\'ll Never Break Your Heart', 'Backstreet Boys', 'kDcCSiakaU4', '4fndeDfaWCg', '💍']
+          ['bsb-iwantitthatway', 'I want it that way', 'Backstreet Boys', '4fndeDfaWCg', '🎤'],
+          ['bsb-aslong', 'As long as you love me', 'Backstreet Boys', '0Gl2QnHNpkA', '🎶'],
+          ['bsb-shape', 'Shape of my heart', 'Backstreet Boys', 'OT5msu-dap8', '💙'],
+          ['bsb-drowning', 'Drowning', 'Backstreet Boys', 'GZXHBgjQjNM', '🌊'],
+          ['bsb-everybody', 'Everybody', 'Backstreet Boys', '6M6samPEMpM', '🕺'],
+          ['bsb-quitplaying', 'Quit playing games with my heart', 'Backstreet Boys', 'Ug88HO2mg44', '💔'],
+          ['bsb-larger', 'Larger than life', 'Backstreet Boys', 'MEb2CecR11I', '🚀'],
+          ['bsb-showme', 'Show me the meaning of being lonely', 'Backstreet Boys', 'aBt8fN7mJNg', '🌙'],
+          ['bsb-getdown', 'Get Down', 'Backstreet Boys', '0LSYuZRSGcY', '🔥'],
+          ['bsb-thecall', 'The Call', 'Backstreet Boys', 'wMOkm57vu0k', '📞'],
+          ['bsb-wevegotit', "We've got it goin'", 'Backstreet Boys', 'kHBXPoJhnHQ', '✨'],
+          ['bsb-allihave', 'All i have to give', 'Backstreet Boys', 'pj6FCKm8dhM', '🎁'],
+          ['bsb-theone', 'The One', 'Backstreet Boys', 'y3GmKo1awog', '💫'],
+          ['bsb-morethanthat', 'More than that', 'Backstreet Boys', '1OwfYjemrYw', '💖'],
+          ['bsb-illneverbreak', "I'll never break your heart", 'Backstreet Boys', 'kDcCSiakaU4', '💍']
         ]
       },
       {
         id: 'pl-nsync',
-        albumId: 'alb-nsync',
-        artistKey: 'NSYNC',
         artistName: 'NSYNC',
         name: 'NSYNC Album Playlist',
         subtitle: 'Bye Bye Bye',
         emoji: '✌️',
-        year: 'Pop',
+        genre: 'Pop',
         gradient: 'from-cyan-600 via-teal-900 to-black',
-        bannerGradient: 'from-cyan-700 via-teal-950 to-[#121212]',
-        bio: 'Classic boy band pop energy from NSYNC.',
         tracks: [
-          ['nsync-byebyebye', 'Bye Bye Bye', 'NSYNC', 'Eo-KmOd3i7s', '4fndeDfaWCg', '✌️']
+          ['nsync-byebyebye', 'Bye Bye Bye', 'NSYNC', 'Eo-KmOd3i7s', '✌️']
         ]
       },
       {
         id: 'pl-westlife',
-        albumId: 'alb-westlife',
-        artistKey: 'WESTLIFE',
         artistName: 'Westlife',
         name: 'Westlife Album Playlist',
-        subtitle: 'If I Let You Go, My Love, Uptown Girl, Flying Without Wings, Beautiful in White',
+        subtitle: 'If I let you go, My love, Uptown Girl, Flying without wings, Beautiful in white',
         emoji: '🎹',
-        year: 'Pop Ballad',
+        genre: 'Pop Ballad',
         gradient: 'from-blue-600 via-slate-900 to-black',
-        bannerGradient: 'from-blue-700 via-slate-950 to-[#121212]',
-        bio: 'Signature vocal ballads and pop favorites from Westlife.',
         tracks: [
-          ['wl-ifiletyougo', 'If I Let You Go', 'Westlife', '7NrQei36fJk', 'ulOb9gIGGd0', '🎹'],
-          ['wl-ilaymylove', 'I Lay My Love on You', 'Westlife', 'ZnOAK04tJhc', 'ulOb9gIGGd0', '💙'],
-          ['wl-mylove', 'My Love', 'Westlife', 'ulOb9gIGGd0', '7NrQei36fJk', '🎶'],
-          ['wl-foolagain', 'Fool Again', 'Westlife', 'H4BB9eGUEaE', 'ulOb9gIGGd0', '🌙'],
-          ['wl-uptowngirl', 'Uptown Girl', 'Westlife', '0HTexqxo1og', 'ulOb9gIGGd0', '✨'],
-          ['wl-whenyourelooking', 'When You\'re Looking Like That', 'Westlife', '5rmKy8H62BU', 'ulOb9gIGGd0', '🔥'],
-          ['wl-flying', 'Flying Without Wings', 'Westlife', 'vKPGxGCFgTs', 'ulOb9gIGGd0', '🪽'],
-          ['wl-swearitagain', 'Swear It Again', 'Westlife', '0UaMsIJ4bR0', 'ulOb9gIGGd0', '💍'],
-          ['wl-beautifulinwhite', 'Beautiful in White', 'Westlife', '06-XXOTP3Gc', 'ulOb9gIGGd0', '🤍']
+          ['wl-ifiletyougo', 'If I let you go', 'Westlife', '7NrQei36fJk', '🎹'],
+          ['wl-ilaymylove', 'I lay my love on you', 'Westlife', 'ZnOAK04tJhc', '💙'],
+          ['wl-mylove', 'My love', 'Westlife', 'ulOb9gIGGd0', '🎶'],
+          ['wl-foolagain', 'Fool again', 'Westlife', 'H4BB9eGUEaE', '🌙'],
+          ['wl-uptowngirl', 'Uptown Girl', 'Westlife', '0HTexqxo1og', '✨'],
+          ['wl-whenyourelooking', "When you're looking like that", 'Westlife', '5rmKy8H62BU', '🔥'],
+          ['wl-flying', 'Flying without wings', 'Westlife', 'vKPGxGCFgTs', '🪽'],
+          ['wl-swearitagain', 'Swear it again', 'Westlife', '0UaMsIJ4bR0', '💍'],
+          ['wl-beautifulinwhite', 'Beautiful in white', 'Westlife', '06-XXOTP3Gc', '🤍']
         ]
       },
       {
         id: 'pl-avril',
-        albumId: 'alb-avril',
-        artistKey: 'AVRIL',
         artistName: 'Avril Lavigne',
         name: 'Avril Lavigne Album Playlist',
-        subtitle: 'I\'m with You, Complicated, Wish You Were Here',
+        subtitle: "I'm with You, Complicated & Wish you were here",
         emoji: '🎸',
-        year: 'Pop Rock',
+        genre: 'Pop Rock',
         gradient: 'from-rose-700 via-zinc-900 to-black',
-        bannerGradient: 'from-rose-700 via-zinc-950 to-[#121212]',
-        bio: 'Pop-punk and acoustic rock staples from Avril Lavigne.',
         tracks: [
-          ['al-imwithyou', 'I\'m with You', 'Avril Lavigne', 'dGR65RWwzg8', '5NPBIwQyPWE', '🎸'],
-          ['al-complicated', 'Complicated', 'Avril Lavigne', '5NPBIwQyPWE', 'dGR65RWwzg8', '⚡'],
-          ['al-wishyouwerehere', 'Wish You Were Here', 'Avril Lavigne', 'VT1-sitWRtY', 'dGR65RWwzg8', '🖤']
+          ['al-imwithyou', "I'm with You", 'Avril Lavigne', 'dGR65RWwzg8', '🎸'],
+          ['al-complicated', 'Complicated', 'Avril Lavigne', '5NPBIwQyPWE', '⚡'],
+          ['al-wishyouwerehere', 'Wish you were here', 'Avril Lavigne', 'VT1-sitWRtY', '🖤']
         ]
       },
       {
         id: 'pl-bonjovi',
-        albumId: 'alb-bonjovi',
-        artistKey: 'BONJOVI',
         artistName: 'Bon Jovi',
         name: 'Bon Jovi Album Playlist',
-        subtitle: 'It\'s My Life',
+        subtitle: "It's My Life",
         emoji: '🤘',
-        year: 'Arena Rock',
+        genre: 'Arena Rock',
         gradient: 'from-red-700 via-zinc-900 to-black',
-        bannerGradient: 'from-red-700 via-zinc-950 to-[#121212]',
-        bio: 'Stadium rock anthem from Bon Jovi.',
         tracks: [
-          ['bj-itsmylife', 'It\'s My Life', 'Bon Jovi', 'vx2u5uUu3DE', 'kXYiU_JCYtU', '🤘']
+          ['bj-itsmylife', "It's My Life", 'Bon Jovi', 'vx2u5uUu3DE', '🤘']
         ]
       },
       {
         id: 'pl-boyzone',
-        albumId: 'alb-boyzone',
-        artistKey: 'BOYZONE',
         artistName: 'Boyzone',
         name: 'Boyzone Album Playlist',
-        subtitle: 'No Matter What, Words, Everyday I Love You, Picture of You & more',
+        subtitle: 'No matter what, Words, Everyday I love you, Picture of you & more',
         emoji: '🍀',
-        year: 'Int\'l',
+        genre: "Int'l Pop",
         gradient: 'from-emerald-600 via-green-900 to-black',
-        bannerGradient: 'from-emerald-700 via-green-950 to-[#121212]',
-        bio: 'Classic Irish vocal group ballads and pop hits from Boyzone.',
         tracks: [
-          ['bz-nomatterwhat', 'No Matter What', 'Boyzone', '7eul_Vt6SZY', 'ICYVPjNe11o', '🍀'],
-          ['bz-words', 'Words', 'Boyzone', 'ICYVPjNe11o', '7eul_Vt6SZY', '🎼'],
-          ['bz-everyday', 'Everyday I Love You', 'Boyzone', '6QQQKJJBJOY', '7eul_Vt6SZY', '💚'],
-          ['bz-loveme', 'Love Me for a Reason', 'Boyzone', 'w2BmYZkODlg', '7eul_Vt6SZY', '✨'],
-          ['bz-pictureofyou', 'Picture of You', 'Boyzone', 'ryCIAJRTwJg', '7eul_Vt6SZY', '📸'],
-          ['bz-allthatineed', 'All That I Need', 'Boyzone', '8mID8M6bpiM', '7eul_Vt6SZY', '🎶'],
-          ['bz-ilovethelway', 'I Love the Way You Love Me', 'Boyzone', 'J65wrZv6Cg8', '7eul_Vt6SZY', '💖'],
-          ['bz-babycan', 'Baby Can I Hold You', 'Boyzone', 'Po-g5EW7bCQ', '7eul_Vt6SZY', '🌙'],
-          ['bz-fatherandson', 'Father & Son', 'Boyzone', 'PqBEi2vfxAs', '7eul_Vt6SZY', '🕯️'],
-          ['bz-keytomylife', 'Key to My Life', 'Boyzone', 'ec_EltnJx3A', '7eul_Vt6SZY', '🔑'],
-          ['bz-youneededme', 'You Needed Me', 'Boyzone', 'hblHmyb-83M', '7eul_Vt6SZY', '🤍']
+          ['bz-nomatterwhat', 'No matter what', 'Boyzone', '7eul_Vt6SZY', '🍀'],
+          ['bz-words', 'Words', 'Boyzone', 'ICYVPjNe11o', '🎼'],
+          ['bz-everyday', 'Everyday I love you', 'Boyzone', '6QQQKJJBJOY', '💚'],
+          ['bz-loveme', 'Love me for a reason', 'Boyzone', 'w2BmYZkODlg', '✨'],
+          ['bz-pictureofyou', 'Picture of you', 'Boyzone', 'ryCIAJRTwJg', '📸'],
+          ['bz-allthatineed', 'All that I need', 'Boyzone', '8mID8M6bpiM', '🎶'],
+          ['bz-ilovetheway', 'I love the way you love me', 'Boyzone', 'J65wrZv6Cg8', '💖'],
+          ['bz-babycan', 'Baby Can I hold you', 'Boyzone', 'Po-g5EW7bCQ', '🌙'],
+          ['bz-fatherandson', 'Father & Son', 'Boyzone', 'PqBEi2vfxAs', '🕯️'],
+          ['bz-keytomylife', 'Key to my life', 'Boyzone', 'ec_EltnJx3A', '🔑'],
+          ['bz-youneededme', 'You needed me', 'Boyzone', 'hblHmyb-83M', '🤍']
         ]
       },
       {
         id: 'pl-a1',
-        albumId: 'alb-a1',
-        artistKey: 'A1',
-        artistName: 'a1',
+        artistName: 'A1',
         name: 'A1 Album Playlist',
-        subtitle: 'Caught in the Middle',
-        emoji: '🎧',
-        year: 'Pop',
+        subtitle: 'Like a Rose',
+        emoji: '🌹',
+        genre: 'Pop',
         gradient: 'from-teal-600 via-slate-900 to-black',
-        bannerGradient: 'from-teal-700 via-slate-950 to-[#121212]',
-        bio: 'Pop favorites from a1.',
         tracks: [
-          ['a1-caught', 'Caught in the Middle', 'a1', 'AQqMKqArUvA', '4fndeDfaWCg', '🎧']
+          ['a1-likearose', 'Like a Rose', 'A1', 'AQqMKqArUvA', '🌹']
         ]
       },
       {
         id: 'pl-bgyo',
-        albumId: 'alb-bgyo',
-        artistKey: 'BGYO',
         artistName: 'BGYO',
         name: 'BGYO Album Playlist (P-pop) Local',
-        subtitle: 'Forever Tonight, Raindrop, Tumitigil Ang Mundo, The Light, Patintero & more',
+        subtitle: 'Forever Tonight, Raindrop, Tumitigil ang mundo, The Light, Patintero & more',
         emoji: '🇵🇭',
-        year: 'P-Pop Local',
+        genre: 'P-Pop Local',
         gradient: 'from-emerald-500 via-cyan-900 to-black',
-        bannerGradient: 'from-emerald-600 via-cyan-950 to-[#121212]',
-        bio: 'Local P-Pop studio collection featuring BGYO tracks and eras.',
         tracks: [
-          ['bgyo-forever', 'Forever Tonight', 'BGYO', 'ynrj8jMD9tk', 'y2un_yj1IEU', '🇵🇭'],
-          ['bgyo-raindrop', 'Raindrop', 'BGYO', '-BVj5CSpilw', 'y2un_yj1IEU', '🌧️'],
-          ['bgyo-alltheseladies', 'All These Ladies', 'BGYO', 'c_HFWa9tvTQ', 'y2un_yj1IEU', '✨'],
-          ['bgyo-fresh', 'Fresh', 'BGYO', '9sCvlAaiTQc', 'y2un_yj1IEU', '🌿'],
-          ['bgyo-candlelit', 'Candlelit', 'BGYO', 'LxeAJU9zRww', 'y2un_yj1IEU', '🕯️'],
-          ['bgyo-tumitigil', 'Tumitigil Ang Mundo', 'BGYO', '2RGeLiC0oeg', 'y2un_yj1IEU', '🌍'],
-          ['bgyo-whenimwithyou', 'When I\'m with You', 'BGYO', '9Qi6wCqSjwM', 'y2un_yj1IEU', '🎶'],
-          ['bgyo-thelight', 'The Light', 'BGYO', 'y2un_yj1IEU', 'cSW-BGxTrkI', '💡'],
-          ['bgyo-patintero', 'Patintero', 'BGYO', 'cSW-BGxTrkI', 'y2un_yj1IEU', '⚡'],
-          ['bgyo-anditolang', 'Andito Lang', 'BGYO', 'agdwpfF4-as', 'y2un_yj1IEU', '💚'],
-          ['bgyo-trash', 'Trash', 'BGYO', 'X0tc4yJLiJM', 'y2un_yj1IEU', '🔥'],
-          ['bgyo-headlines', 'Headlines', 'BGYO', 'jZ3R08goeDM', 'y2un_yj1IEU', '📰'],
-          ['bgyo-gigil', 'Gigil', 'BGYO', '2EA-nTXU0Qc', 'y2un_yj1IEU', '💥'],
-          ['bgyo-divine', 'Divine', 'BGYO', 'gQG_1dkYyTY', 'y2un_yj1IEU', '👑'],
-          ['bgyo-headlines-alt', 'Headlines (Alt)', 'BGYO', 'WW-pBZobEg0', 'jZ3R08goeDM', '📻'],
-          ['bgyo-aloevera', 'Aloe Vera', 'BGYO', 'ELXZOO5iCNQ', 'y2un_yj1IEU', '🌱'],
-          ['bgyo-dancewithme', 'Dance with Me', 'BGYO', '8tBcJzAkc_Y', 'y2un_yj1IEU', '🕺'],
-          ['bgyo-sinta', 'Sinta', 'BGYO', 'ulUDOedd3go', 'y2un_yj1IEU', '💖'],
-          ['bgyo-magnet', 'Magnet', 'BGYO', '4guW7ZdvJrQ', 'y2un_yj1IEU', '🧲'],
-          ['bgyo-bulalakaw', 'Bulalakaw', 'BGYO', 'bQje1yJXGvg', 'y2un_yj1IEU', '🌠']
+          ['bgyo-forever', 'Forever Tonight', 'BGYO', 'ynrj8jMD9tk', '🇵🇭'],
+          ['bgyo-raindrop', 'Raindrop', 'BGYO', '-BVj5CSpilw', '🌧️'],
+          ['bgyo-alltheseladies', 'All these Ladies', 'BGYO', 'c_HFWa9tvTQ', '✨'],
+          ['bgyo-fresh', 'Fresh', 'BGYO', '9sCvlAaiTQc', '🌿'],
+          ['bgyo-candlelit', 'Candlelit', 'BGYO', 'LxeAJU9zRww', '🕯️'],
+          ['bgyo-tumitigil', 'Tumitigil ang mundo', 'BGYO', '2RGeLiC0oeg', '🌍'],
+          ['bgyo-whenimwithyou', "When I'm with you", 'BGYO', '9Qi6wCqSjwM', '🎶'],
+          ['bgyo-thelight', 'The Light', 'BGYO', 'y2un_yj1IEU', '💡'],
+          ['bgyo-patintero', 'Patintero', 'BGYO', 'cSW-BGxTrkI', '⚡'],
+          ['bgyo-anditolang', 'Andito Lang', 'BGYO', 'agdwpfF4-as', '💚'],
+          ['bgyo-trash', 'Trash', 'BGYO', 'X0tc4yJLiJM', '🔥'],
+          ['bgyo-headlines', 'Headlines', 'BGYO', 'jZ3R08goeDM', '📰'],
+          ['bgyo-gigil', 'Gigil', 'BGYO', '2EA-nTXU0Qc', '💥'],
+          ['bgyo-divine', 'Divine', 'BGYO', 'gQG_1dkYyTY', '👑'],
+          ['bgyo-headlines-alt', 'Headlines (Alt)', 'BGYO', 'WW-pBZobEg0', '📻'],
+          ['bgyo-aloevera', 'Aloe Vera', 'BGYO', 'ELXZOO5iCNQ', '🌱'],
+          ['bgyo-dancewithme', 'Dance with me', 'BGYO', '8tBcJzAkc_Y', '🕺'],
+          ['bgyo-sinta', 'Sinta', 'BGYO', 'ulUDOedd3go', '💖'],
+          ['bgyo-magnet', 'Magnet', 'BGYO', '4guW7ZdvJrQ', '🧲'],
+          ['bgyo-bulalakaw', 'Bulalakaw', 'BGYO', 'bQje1yJXGvg', '🌠']
         ]
       },
       {
         id: 'pl-msager',
-        albumId: 'alb-msager',
-        artistKey: 'MSAGER',
         artistName: 'Michael Sager',
         name: 'Michael Sager Album Playlist',
         subtitle: 'Paano Ba Sasabihin & May Gusto Na Ko Sayo',
         emoji: '🎶',
-        year: 'OPM',
+        genre: 'OPM',
         gradient: 'from-amber-600 via-orange-900 to-black',
-        bannerGradient: 'from-amber-700 via-orange-950 to-[#121212]',
-        bio: 'Pinoy pop romance tracks by Michael Sager.',
         tracks: [
-          ['ms-paano', 'Paano Ba Sasabihin', 'Michael Sager', 'caENZuHBfWQ', 'b7tjEkYzk10', '🎶'],
-          ['ms-maygusto', 'May Gusto Na Ko Sayo', 'Michael Sager', 'b7tjEkYzk10', 'caENZuHBfWQ', '💛']
+          ['ms-paano', 'Paano Ba Sasabihin', 'Michael Sager', 'caENZuHBfWQ', '🎶'],
+          ['ms-maygusto', 'May Gusto Na Ko Sayo', 'Michael Sager', 'b7tjEkYzk10', '💛']
         ]
       },
       {
         id: 'pl-ricky',
-        albumId: 'alb-ricky',
-        artistKey: 'RICKY',
         artistName: 'Ricky Martin',
         name: 'Ricky Martin Album Playlist',
-        subtitle: 'Livin\' La Vida Loca, She Bangs, The Cup of Life, Maria & more',
+        subtitle: 'Livin La Vida Loca, She Bangs, The Cup of Life, Maria & more',
         emoji: '🔥',
-        year: 'Latin Pop',
+        genre: 'Latin Pop',
         gradient: 'from-orange-600 via-red-900 to-black',
-        bannerGradient: 'from-orange-700 via-red-950 to-[#121212]',
-        bio: 'High-tempo Latin pop anthems from Ricky Martin.',
         tracks: [
-          ['rm-livin', 'Livin\' La Vida Loca', 'Ricky Martin', 'p47fEXGabaY', 'dZDj2CnG5dE', '🔥'],
-          ['rm-shebangs', 'She Bangs', 'Ricky Martin', '5ihtX86JzmA', 'p47fEXGabaY', '💃'],
-          ['rm-cupoflife', 'The Cup of Life', 'Ricky Martin', 'dZDj2CnG5dE', 'p47fEXGabaY', '🏆'],
-          ['rm-maria', 'Maria', 'Ricky Martin', 'vCEvCXuglqo', 'p47fEXGabaY', '🎶'],
-          ['rm-shake', 'Shake Your Bon-Bon', 'Ricky Martin', 'e1EYqDOHIYo', 'p47fEXGabaY', '🎉'],
-          ['rm-comewithme', 'Come with Me', 'Ricky Martin', 'Q6AOfdPhOHo', 'p47fEXGabaY', '✨']
+          ['rm-livin', 'Livin La Vida Loca', 'Ricky Martin', 'p47fEXGabaY', '🔥'],
+          ['rm-shebangs', 'She Bangs', 'Ricky Martin', '5ihtX86JzmA', '💃'],
+          ['rm-cupoflife', 'The Cup of Life', 'Ricky Martin', 'dZDj2CnG5dE', '🏆'],
+          ['rm-maria', 'Maria', 'Ricky Martin', 'vCEvCXuglqo', '🎶'],
+          ['rm-shake', 'Shake your Bon-bon', 'Ricky Martin', 'e1EYqDOHIYo', '🎉'],
+          ['rm-comewithme', 'Come with me', 'Ricky Martin', 'Q6AOfdPhOHo', '✨']
         ]
       },
       {
         id: 'pl-apt',
-        albumId: 'alb-apt',
-        artistKey: 'APT',
-        artistName: 'Bruno Mars ft. ROSÉ',
-        name: 'Bruno Mars ft. ROSÉ Album Playlist',
-        subtitle: 'APT.',
+        artistName: 'Bruno Mars ft. ROSE',
+        name: 'Bruno Mars ft. ROSE Album Playlist',
+        subtitle: 'APT',
         emoji: '🎉',
-        year: 'Pop',
+        genre: 'Pop',
         gradient: 'from-rose-500 via-pink-900 to-black',
-        bannerGradient: 'from-rose-600 via-pink-950 to-[#121212]',
-        bio: 'Global pop duet by Bruno Mars and ROSÉ.',
         tracks: [
-          ['apt-main', 'APT.', 'Bruno Mars ft. ROSÉ', 'ekr2nIex040', 'gdZLi9oWNZg', '🎉']
+          ['apt-main', 'APT', 'Bruno Mars ft. ROSE', 'ekr2nIex040', '🎉']
         ]
       },
       {
         id: 'pl-loubega',
-        albumId: 'alb-loubega',
-        artistKey: 'LOUBEGA',
         artistName: 'Lou Bega',
         name: 'Lou Bega Album Playlist',
-        subtitle: 'Mambo No. 5',
+        subtitle: 'Mambo #5',
         emoji: '🎺',
-        year: 'Classic',
+        genre: 'Classic',
         gradient: 'from-yellow-600 via-amber-900 to-black',
-        bannerGradient: 'from-yellow-700 via-amber-950 to-[#121212]',
-        bio: 'Classic brass party track by Lou Bega.',
         tracks: [
-          ['lb-mambo', 'Mambo No. 5', 'Lou Bega', 'RUBvqz3ozv8', 'zWaymcVmJ-A', '🎺']
+          ['lb-mambo', 'Mambo #5', 'Lou Bega', 'RUBvqz3ozv8', '🎺']
         ]
       },
       {
         id: 'pl-losdelrio',
-        albumId: 'alb-losdelrio',
-        artistKey: 'LOSDELRIO',
         artistName: 'Los Del Rio',
         name: 'Los Del Rio Album Playlist',
         subtitle: 'Macarena',
         emoji: '💃',
-        year: 'Classic',
+        genre: 'Classic',
         gradient: 'from-lime-600 via-emerald-900 to-black',
-        bannerGradient: 'from-lime-700 via-emerald-950 to-[#121212]',
-        bio: 'Dancefloor staple Macarena by Los Del Rio.',
         tracks: [
-          ['ldr-macarena', 'Macarena', 'Los Del Rio', 'zWaymcVmJ-A', 'RUBvqz3ozv8', '💃']
+          ['ldr-macarena', 'Macarena', 'Los Del Rio', 'zWaymcVmJ-A', '💃']
         ]
       },
       {
         id: 'pl-shakira',
-        albumId: 'alb-shakira',
-        artistKey: 'SHAKIRA',
         artistName: 'Shakira',
         name: 'Shakira Album Playlist',
         subtitle: 'Waka Waka',
         emoji: '🌍',
-        year: 'Anthem',
+        genre: 'Anthem',
         gradient: 'from-amber-500 via-emerald-900 to-black',
-        bannerGradient: 'from-amber-600 via-emerald-950 to-[#121212]',
-        bio: 'World stadium anthem Waka Waka by Shakira.',
         tracks: [
-          ['sh-wakawaka', 'Waka Waka', 'Shakira', 'pRpeEdMmmQ0', 'kJQP7kiw5Fk', '🌍']
+          ['sh-wakawaka', 'Waka Waka', 'Shakira', 'pRpeEdMmmQ0', '🌍']
         ]
       },
       {
         id: 'pl-linkinpark',
-        albumId: 'alb-linkinpark',
-        artistKey: 'LINKINPARK',
         artistName: 'Linkin Park',
         name: 'Linkin Park Album Playlist',
-        subtitle: 'Numb, In the End, What I\'ve Done, Faint, Castle of Glass & more',
+        subtitle: "Numb, In the End, What I've Done, Faint, Castle of Glass & more",
         emoji: '⚡',
-        year: 'Rock',
+        genre: 'Rock',
         gradient: 'from-zinc-700 via-slate-900 to-black',
-        bannerGradient: 'from-zinc-700 via-slate-950 to-[#121212]',
-        bio: 'Alternative rock and nu-metal catalog from Linkin Park.',
         tracks: [
-          ['lp-numb', 'Numb', 'Linkin Park', 'kXYiU_JCYtU', 'eVTXPUF4Oz4', '⚡'],
-          ['lp-intheend', 'In the End', 'Linkin Park', 'eVTXPUF4Oz4', 'kXYiU_JCYtU', '🎸'],
-          ['lp-whativedone', 'What I\'ve Done', 'Linkin Park', '8sgycukafqQ', 'kXYiU_JCYtU', '🔥'],
-          ['lp-newdivide', 'New Divide', 'Linkin Park', 'ysSxxIqKNN0', 'kXYiU_JCYtU', '🚀'],
-          ['lp-leaveout', 'Leave Out All the Rest', 'Linkin Park', 'yZIummTz9mM', 'kXYiU_JCYtU', '🌙'],
-          ['lp-faint', 'Faint', 'Linkin Park', 'LYU-8IFcDPw', 'kXYiU_JCYtU', '💥'],
-          ['lp-somewhere', 'Somewhere I Belong', 'Linkin Park', 'zsCD5XCu6CM', 'kXYiU_JCYtU', '🎧'],
-          ['lp-burnitdown', 'Burn It Down', 'Linkin Park', 'dxytyRy-O1k', 'kXYiU_JCYtU', '🔥'],
-          ['lp-crawling', 'Crawling', 'Linkin Park', 'Gd9OhYroLN0', 'kXYiU_JCYtU', '🖤'],
-          ['lp-papercut', 'Papercut', 'Linkin Park', 'vjVkXlxsO8Q', 'kXYiU_JCYtU', '✂️'],
-          ['lp-breaking', 'Breaking the Habit', 'Linkin Park', 'v2H4l9RpkwM', 'kXYiU_JCYtU', '🎼'],
-          ['lp-fromtheinside', 'From the Inside', 'Linkin Park', 'YLHpvjrFpe0', 'kXYiU_JCYtU', '⚡'],
-          ['lp-onestep', 'One Step Closer', 'Linkin Park', '4qlCC1GOwFw', 'kXYiU_JCYtU', '🤘'],
-          ['lp-bleeditout', 'Bleed It Out', 'Linkin Park', 'OnuuYcqhzCE', 'kXYiU_JCYtU', '🎤'],
-          ['lp-waiting', 'Waiting for the End', 'Linkin Park', '5qF_qbaWt3Q', 'kXYiU_JCYtU', '🌌'],
-          ['lp-points', 'Points of Authority', 'Linkin Park', 'jZSPAp8kCl4', 'kXYiU_JCYtU', '🎛️'],
-          ['lp-castle', 'Castle of Glass', 'Linkin Park', 'ScNNfyq3d_w', 'kXYiU_JCYtU', '🕯️'],
-          ['lp-runaway', 'Runaway', 'Linkin Park', 'ig-fyQqf510', 'kXYiU_JCYtU', '🏃'],
-          ['lp-upfrombottom', 'Up from the Bottom', 'Linkin Park', '97Mj6pXYMd8', 'kXYiU_JCYtU', '⬆️'],
-          ['lp-givenup', 'Given Up', 'Linkin Park', '0xyxtzD54rM', 'kXYiU_JCYtU', '🔊'],
-          ['lp-lying', 'Lying from You', 'Linkin Park', 'NjdgcHdzvac', 'kXYiU_JCYtU', '🎶'],
-          ['lp-emptiness', 'The Emptiness Machine', 'Linkin Park', 'SRXH9AbT280', 'kXYiU_JCYtU', '💿']
+          ['lp-numb', 'Numb', 'Linkin Park', 'kXYiU_JCYtU', '⚡'],
+          ['lp-intheend', 'In the End', 'Linkin Park', 'eVTXPUF4Oz4', '🎸'],
+          ['lp-whativedone', "What I've Done", 'Linkin Park', '8sgycukafqQ', '🔥'],
+          ['lp-newdivide', 'New Divide', 'Linkin Park', 'ysSxxIqKNN0', '🚀'],
+          ['lp-leaveout', 'Leave Out All The Rest', 'Linkin Park', 'yZIummTz9mM', '🌙'],
+          ['lp-faint', 'Faint', 'Linkin Park', 'LYU-8IFcDPw', '💥'],
+          ['lp-somewhere', 'Somewhere I Belong', 'Linkin Park', 'zsCD5XCu6CM', '🎧'],
+          ['lp-burnitdown', 'Burn It Down', 'Linkin Park', 'dxytyRy-O1k', '🔥'],
+          ['lp-crawling', 'Crawling', 'Linkin Park', 'Gd9OhYroLN0', '🖤'],
+          ['lp-papercut', 'Papercut', 'Linkin Park', 'vjVkXlxsO8Q', '✂️'],
+          ['lp-breaking', 'Breaking the Habit', 'Linkin Park', 'v2H4l9RpkwM', '🎼'],
+          ['lp-fromtheinside', 'From the Inside', 'Linkin Park', 'YLHpvjrFpe0', '⚡'],
+          ['lp-onestep', 'One Step Closer', 'Linkin Park', '4qlCC1GOwFw', '🤘'],
+          ['lp-bleeditout', 'Bleed it Out', 'Linkin Park', 'OnuuYcqhzCE', '🎤'],
+          ['lp-waiting', 'Waiting for the End', 'Linkin Park', '5qF_qbaWt3Q', '🌌'],
+          ['lp-points', 'Points of Authority', 'Linkin Park', 'jZSPAp8kCl4', '🎛️'],
+          ['lp-castle', 'Castle of Glass', 'Linkin Park', 'ScNNfyq3d_w', '🕯️'],
+          ['lp-runaway', 'Runaway', 'Linkin Park', 'ig-fyQqf510', '🏃'],
+          ['lp-upfrombottom', 'Up from the Bottom', 'Linkin Park', '97Mj6pXYMd8', '⬆️'],
+          ['lp-givenup', 'Given Up', 'Linkin Park', '0xyxtzD54rM', '🔊'],
+          ['lp-lying', 'Lying from You', 'Linkin Park', 'NjdgcHdzvac', '🎶'],
+          ['lp-emptiness', 'The Emptiness Machine', 'Linkin Park', 'SRXH9AbT280', '💿']
         ]
       },
       {
         id: 'pl-simpleplan',
-        albumId: 'alb-simpleplan',
-        artistKey: 'SIMPLEPLAN',
         artistName: 'Simple Plan',
         name: 'Simple Plan Album Playlist',
-        subtitle: 'Perfect, Welcome to My Life, I\'m Just a Kid, Jet Lag, Addicted, Summer Paradise',
+        subtitle: "Perfect, Welcome to my Life, I'm just a kid, Jet Lag, Addicted & Summer Paradise",
         emoji: '🛹',
-        year: 'Pop Punk',
+        genre: 'Pop Punk',
         gradient: 'from-blue-500 via-indigo-900 to-black',
-        bannerGradient: 'from-blue-600 via-indigo-950 to-[#121212]',
-        bio: 'Pop-punk classics and nostalgia from Simple Plan.',
         tracks: [
-          ['sp-perfect', 'Perfect', 'Simple Plan', 'RUi54JTgL5s', 'r0U0AlLVqpk', '🎸'],
-          ['sp-welcome', 'Welcome to My Life', 'Simple Plan', 'r0U0AlLVqpk', 'RUi54JTgL5s', '🌙'],
-          ['sp-justakid', 'I\'m Just a Kid', 'Simple Plan', '_GOR5gvQwDI', 'RUi54JTgL5s', '🛹'],
-          ['sp-jetlag', 'Jet Lag', 'Simple Plan', 'ntSBKPkk4m4', 'RUi54JTgL5s', '✈️'],
-          ['sp-addicted', 'Addicted', 'Simple Plan', 'qvpNa5O-0-8', 'RUi54JTgL5s', '🎶'],
-          ['sp-summer', 'Summer Paradise', 'Simple Plan', 'CwZ_bmNbdAw', 'RUi54JTgL5s', '☀️']
+          ['sp-perfect', 'Perfect', 'Simple Plan', 'RUi54JTgL5s', '🎸'],
+          ['sp-welcome', 'Welcome to my Life', 'Simple Plan', 'r0U0AlLVqpk', '🌙'],
+          ['sp-justakid', "I'm just a kid", 'Simple Plan', '_GOR5gvQwDI', '🛹'],
+          ['sp-jetlag', 'Jet Lag', 'Simple Plan', 'ntSBKPkk4m4', '✈️'],
+          ['sp-addicted', 'Addicted', 'Simple Plan', 'qvpNa5O-0-8', '🎶'],
+          ['sp-summer', 'Summer Paradise', 'Simple Plan', 'CwZ_bmNbdAw', '☀️']
         ]
       }
     ];
 
-    const ARTISTS = {};
-    const ALBUMS = [];
     const DEFAULT_CATALOG = [];
     const GENERATED_PLAYLISTS = [];
 
     STUDIO_PLAYLIST_SPECS.forEach((spec) => {
-      const firstTrack = spec.tracks[0];
-      const coverImg = firstTrack ? `https://i.ytimg.com/vi/${firstTrack[3]}/hqdefault.jpg` : '';
-      ARTISTS[spec.artistKey] = {
-        key: spec.artistKey,
-        name: spec.artistName,
-        verified: true,
-        monthlyListeners: `${spec.tracks.length} studio tracks`,
-        bannerGradient: spec.bannerGradient,
-        avatarEmoji: spec.emoji,
-        avatarImg: coverImg,
-        bio: spec.bio
-      };
-
       const trackIds = [];
-      spec.tracks.forEach(([id, title, artist, youtubeId, fallbackYtId, emoji], idx) => {
+      spec.tracks.forEach(([id, title, artist, youtubeId, emoji], idx) => {
         trackIds.push(id);
         DEFAULT_CATALOG.push({
           id,
           source: 'youtube',
           youtubeId,
-          fallbackYtId,
-          type: 'music',
-          artistKey: spec.artistKey,
           title,
           artist,
           album: spec.name,
-          collectionTag: spec.name,
-          genre: spec.year,
-          duration: 195 + ((idx * 17) % 90),
+          genre: spec.genre,
+          duration: 195 + ((idx * 17) % 85),
           coverImg: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
           coverEmoji: emoji || spec.emoji,
           gradient: spec.gradient,
-          djIntro: `Up next on ${spec.name}: ${title} by ${artist}.`
+          audioUrl: null,
+          djIntro: `Up next from ${spec.name}: ${title} by ${artist}.`
         });
-      });
-
-      ALBUMS.push({
-        id: spec.albumId,
-        artistKey: spec.artistKey,
-        artist: spec.artistName,
-        title: spec.name,
-        year: spec.year,
-        coverImg,
-        emoji: spec.emoji,
-        gradient: spec.gradient,
-        tracks: trackIds
       });
 
       GENERATED_PLAYLISTS.push({
@@ -732,32 +1021,70 @@
         name: spec.name,
         subtitle: spec.subtitle,
         emoji: spec.emoji,
+        genre: spec.genre,
         gradient: spec.gradient,
         tracks: trackIds
       });
     });
 
     function loadCatalogFromStorage() {
+      let imported = [];
+      let overrides = {};
       try {
-        const saved = JSON.parse(localStorage.getItem('spotify_2026_imported_tracks') || '[]');
-        const cleanedSaved = saved.map(t => {
-          if (t.source === 'mp3' && (!t.audioUrl || t.audioUrl.startsWith('blob:'))) {
-            return { ...t, audioUrl: null };
-          }
-          return t;
-        });
-        return [...cleanedSaved, ...DEFAULT_CATALOG];
+        imported = JSON.parse(localStorage.getItem('sp2026_imported_tracks') || '[]');
+        overrides = JSON.parse(localStorage.getItem('sp2026_yt_overrides') || '{}');
       } catch (e) {
-        return [...DEFAULT_CATALOG];
+        imported = [];
+        overrides = {};
       }
+
+      const cleanedImported = imported.map(t => ({
+        ...t,
+        audioUrl: (t.audioUrl && t.audioUrl.startsWith('blob:')) ? null : (t.audioUrl || null)
+      }));
+
+      const mergedDefaults = DEFAULT_CATALOG.map(t => {
+        if (overrides[t.id]) {
+          return {
+            ...t,
+            youtubeId: overrides[t.id],
+            coverImg: `https://i.ytimg.com/vi/${overrides[t.id]}/hqdefault.jpg`
+          };
+        }
+        return t;
+      });
+
+      return [...cleanedImported, ...mergedDefaults];
     }
 
     let CATALOG = loadCatalogFromStorage();
 
+    function saveImportedToStorage() {
+      try {
+        const imported = CATALOG.filter(t => t.isImported).map(t => ({
+          ...t,
+          audioUrl: null // Offline blobs are persisted in IndexedDB
+        }));
+        localStorage.setItem('sp2026_imported_tracks', JSON.stringify(imported));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function saveYtOverride(trackId, newYtId) {
+      try {
+        const overrides = JSON.parse(localStorage.getItem('sp2026_yt_overrides') || '{}');
+        overrides[trackId] = newYtId;
+        localStorage.setItem('sp2026_yt_overrides', JSON.stringify(overrides));
+      } catch (e) {
+        // Ignore
+      }
+    }
+
     const BLEND_FRIENDS = [
-      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS, Jungkook & KDrama OSTs', sharedTracks: ['bts-dynamite', 'jk-standingnexttoyou', 'kd-everytime', 'mm-boomboom'] },
-      { id: 'maya', name: 'Maya Lin', avatar: '🇵🇭', match: 94, color: 'from-emerald-500 to-cyan-700', vibe: 'BGYO Local, Michael Sager & APT.', sharedTracks: ['bgyo-thelight', 'bgyo-patintero', 'ms-paano', 'apt-main'] },
-      { id: 'sam', name: 'Samira Patel', avatar: '🎸', match: 91, color: 'from-sky-600 to-zinc-800', vibe: 'Backstreet Boys, Linkin Park & Westlife', sharedTracks: ['bsb-iwantitthatway', 'lp-numb', 'wl-mylove', 'sp-perfect'] }
+      { id: 'alex', name: 'Alex Rivera', avatar: '💜', match: 96, color: 'from-purple-600 to-pink-500', vibe: 'BTS, Jungkook & KDrama OSTs', tracks: ['bts-dynamite', 'jk-standingnexttoyou', 'kd-everytime', 'mm-boomboom'] },
+      { id: 'maya', name: 'Maya Lin', avatar: '🇵🇭', match: 94, color: 'from-emerald-500 to-cyan-700', vibe: 'BGYO Local, Michael Sager & APT', tracks: ['bgyo-thelight', 'bgyo-patintero', 'ms-paano', 'apt-main'] },
+      { id: 'sam', name: 'Samira Patel', avatar: '🎸', match: 91, color: 'from-sky-600 to-zinc-800', vibe: 'Backstreet Boys, Linkin Park & Westlife', tracks: ['bsb-iwantitthatway', 'lp-numb', 'wl-mylove', 'sp-perfect'] }
     ];
 
     const CONNECT_DEVICES = [
@@ -768,312 +1095,1244 @@
     ];
 
     /*************************************************************************
-     * 3. APPLICATION STATE
+     * 3. APPLICATION STATE & ANTI-SKIP GUARDS
      *************************************************************************/
     const state = {
       currentView: 'home',
-      selectedArtistKey: 'KDRAMA',
-      selectedAlbumId: 'alb-kdrama',
       selectedPlaylistId: 'pl-kdrama',
-      homeFilter: 'all',
-      libraryFilter: 'all',
       rightTab: 'nowplaying',
       searchQuery: '',
-
-      // Online / Offline Mode
       offlineMode: false,
 
-      // Playback State
+      // Playback
       currentTrackId: 'kd-everytime',
-      userIntendedPlaying: false,
+      activeEngine: 'youtube', // 'youtube' | 'mp3'
       isPlaying: false,
+      userIntendedPlaying: false,
       currentTime: 0,
       duration: 211,
-      volume: 0.85,
+      volume: 85,
       isMuted: false,
       shuffle: false,
       repeat: false,
-      playbackSpeed: 1.0,
       activeDeviceId: 'browser',
-      audioFocusMode: false,
+      videoVisible: true,
 
-      // Anti-Skip & Embed-Restriction Guards
+      // Anti-skip protection
       trackStartTimestamp: 0,
       lastErrorTimestamp: 0,
-      actualPlayedSeconds: 0,
-      unplayableTrackIds: new Set(),
-      inlineFixTrackId: null,
+      errorTrackId: null,
+      attachTargetTrackId: null,
+      swapTargetTrackId: null,
 
-      // Automated Features State
+      // Social / Automation
       aiDjEnabled: false,
-      aiDjSpeaking: false,
-      aiDjLastCommentary: "Tap 'Start AI DJ' to let DJ X introduce your KDrama, Momoland, BTS, Jungkook, BGYO Local, Michael Sager, Boy Bands, Linkin Park, and Simple Plan playlists.",
+      aiDjCommentary: "Tap AI DJ \"X\" to hear spoken commentary as your playlists transition.",
       selectedBlendFriendId: 'alex',
-      jamActive: true,
+      likedIds: new Set(['kd-everytime', 'bts-dynamite', 'bgyo-thelight', 'ms-paano', 'apt-main']),
+      queue: GENERATED_PLAYLISTS[0].tracks.slice(),
       jamParticipants: [
         { name: 'You (Host)', emoji: '👑', color: 'text-[#1DB954]' },
         { name: 'Jinwoo', emoji: '🎧', color: 'text-cyan-400' },
         { name: 'Alex', emoji: '💜', color: 'text-purple-400' }
       ],
-      queue: DEFAULT_CATALOG.slice(0, 12).map(t => t.id),
-      likedIds: new Set(['kd-everytime', 'bts-dynamite', 'bgyo-thelight', 'ms-paano', 'apt-main']),
-      playlists: [
-        ...GENERATED_PLAYLISTS,
-        {
-          id: 'pl-liked',
-          name: 'Liked Songs',
-          subtitle: '5 saved tracks',
-          emoji: '💚',
-          gradient: 'from-violet-600 to-indigo-900',
-          tracks: ['kd-everytime', 'bts-dynamite', 'bgyo-thelight', 'ms-paano', 'apt-main']
-        }
-      ],
+      playlists: GENERATED_PLAYLISTS.slice(),
       wrappedSlide: 0
     };
 
-    /*************************************************************************
-     * 4. TIME-AWARE DAYLIST & DISCOVER WEEKLY GENERATORS
-     *************************************************************************/
-    function getDaylistProfile(hour = new Date().getHours()) {
-      if (hour >= 5 && hour < 12) {
-        return {
-          title: 'Morning Sunshine & P-Pop Daylist',
-          vibeTag: 'MORNING • 5AM–12PM',
-          badge: 'AM',
-          gradient: 'from-amber-500 via-orange-700 to-slate-950',
-          description: 'Bright morning picks from KDrama OSTs, BGYO Local, BTS, and Simple Plan.',
-          trackIds: ['kd-everytime', 'bgyo-thelight', 'bts-butter', 'ms-maygusto', 'sp-summer', 'apt-main']
-        };
-      }
-      if (hour >= 12 && hour < 18) {
-        return {
-          title: 'Afternoon Anthem & Pop Daylist',
-          vibeTag: 'AFTERNOON • 12PM–6PM',
-          badge: 'PM',
-          gradient: 'from-sky-500 via-indigo-800 to-slate-950',
-          description: 'Upbeat hooks from Momoland, BTS, Backstreet Boys, Ricky Martin, and Shakira.',
-          trackIds: ['mm-boomboom', 'bts-dynamite', 'bsb-iwantitthatway', 'rm-livin', 'sh-wakawaka', 'nsync-byebyebye']
-        };
-      }
-      return {
-        title: 'Late-Night Ballads & Rock Daylist',
-        vibeTag: 'EVENING / NIGHT • 6PM–5AM',
-        badge: 'NIGHT',
-        gradient: 'from-indigo-700 via-purple-950 to-black',
-        description: 'Emotional ballads and alternative rock from Jungkook, Westlife, Boyzone, and Linkin Park.',
-        trackIds: ['jk-stillwithyou', 'wl-mylove', 'bz-nomatterwhat', 'lp-numb', 'al-imwithyou', 'ms-paano']
-      };
+    function getTrackById(id) {
+      return CATALOG.find(t => t.id === id) || CATALOG[0] || null;
     }
 
-    function getDiscoverWeeklyTracks() {
-      const picks = [
-        'kd-staywithme',
-        'mm-wrapme',
-        'gat-dalengdale',
-        'jk-3d',
-        'anj-promise',
-        'bgyo-patintero',
-        'lp-castle',
-        'sp-jetlag',
-        'bj-itsmylife'
-      ];
-      return picks.map(id => getTrackById(id)).filter(Boolean);
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r.toString().padStart(2, '0')}`;
     }
-// ... existing code ...
+
+    function extractYouTubeId(input) {
+      const str = (input || '').trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+      const m1 = str.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      if (m1) return m1[1];
+      const m2 = str.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+      if (m2) return m2[1];
+      const m3 = str.match(/youtube\.com\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+      if (m3) return m3[1];
+      return null;
+    }
+
+    /*************************************************************************
+     * 4. DUAL PLAYBACK ENGINE (YOUTUBE IFRAME API + INDEXEDDB HTML5 MP3)
+     *************************************************************************/
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytPlayerReady = false;
+    let pendingYtVideoId = null;
+    let progressTimer = null;
+    const mp3Audio = document.getElementById('local-mp3-audio');
+
+    function loadYouTubeIframeAPI() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        initYouTubePlayer();
+        return;
+      }
+      if (!document.getElementById('yt-iframe-api-script')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api-script';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      initYouTubePlayer();
+    };
+
+    function initYouTubePlayer() {
+      const target = document.getElementById('youtube-iframe-target');
+      if (!target || !ytApiReady || ytPlayer) return;
+
+      const currentTrack = getTrackById(state.currentTrackId);
+      const initialVid = pendingYtVideoId || (currentTrack ? currentTrack.youtubeId : 'Vj-JE5IbdCw');
+
+      try {
+        ytPlayer = new YT.Player('youtube-iframe-target', {
+          width: '100%',
+          height: '100%',
+          videoId: initialVid,
+          // Omit `origin` so it works cleanly on localhost, file://, and GitHub Pages
+          playerVars: {
+            autoplay: 0,
+            controls: 1,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            enablejsapi: 1
+          },
+          events: {
+            onReady: onYtReady,
+            onStateChange: onYtStateChange,
+            onError: onYtError
+          }
+        });
+      } catch (err) {
+        showStatusBanner('Could not initialize YouTube player. You can attach a local .MP3 for offline playback.');
+      }
+    }
+
+    function onYtReady() {
+      ytPlayerReady = true;
+      updateEngineBadge('YouTube IFrame Ready');
+      applyVolume();
+      if (pendingYtVideoId && state.activeEngine === 'youtube') {
+        const vid = pendingYtVideoId;
+        pendingYtVideoId = null;
+        try {
+          ytPlayer.loadVideoById(vid);
+          if (state.userIntendedPlaying) {
+            ytPlayer.unMute();
+            ytPlayer.playVideo();
+          }
+        } catch (e) {
+          // Wait for next user gesture
+        }
+      }
+    }
+
+    function onYtStateChange(event) {
+      if (state.activeEngine !== 'youtube') return;
+      const YTState = window.YT && window.YT.PlayerState ? window.YT.PlayerState : null;
+      if (!YTState) return;
+
+      if (event.data === YTState.PLAYING) {
+        state.isPlaying = true;
+        dismissStatusBanner();
+        updateEngineBadge('Playing • YouTube');
+        updateFooterUI();
+        startProgressLoop();
+      } else if (event.data === YTState.PAUSED) {
+        state.isPlaying = false;
+        updateFooterUI();
+      } else if (event.data === YTState.BUFFERING) {
+        updateEngineBadge('Buffering • YouTube');
+      } else if (event.data === YTState.ENDED) {
+        // Strict Anti-Skip Guard #1: 3-second startup grace period
+        const elapsedSinceStart = Date.now() - state.trackStartTimestamp;
+        if (elapsedSinceStart < 3000) {
+          return;
+        }
+        // Strict Anti-Skip Guard #2: only advance when remaining time < 8s
+        let dur = 0;
+        let cur = 0;
+        try {
+          dur = ytPlayer.getDuration() || state.duration;
+          cur = ytPlayer.getCurrentTime() || state.currentTime;
+        } catch (e) {
+          dur = state.duration;
+          cur = state.currentTime;
+        }
+        if (dur > 0 && (dur - cur) > 8) {
+          return;
+        }
+        if (state.repeat) {
+          seekToSeconds(0);
+          try { ytPlayer.playVideo(); } catch (e) {}
+        } else {
+          nextTrack(false);
+        }
+      }
+    }
+
+    function onYtError(event) {
+      if (state.activeEngine !== 'youtube') return;
+      const now = Date.now();
+      // Strict Anti-Skip Guard #3: Debounce error handling & NEVER auto-skip in a loop
+      if (now - state.lastErrorTimestamp < 1200) return;
+      state.lastErrorTimestamp = now;
+
+      const code = event ? event.data : 0;
+      const track = getTrackById(state.currentTrackId);
+      state.isPlaying = false;
+      state.userIntendedPlaying = false;
+      state.errorTrackId = track ? track.id : null;
+      updateFooterUI();
+
+      if ([2, 5, 100, 101, 150].includes(code)) {
+        const msg = `"${track ? track.title : 'This track'}" restricts embedding (YT Error ${code}). Click Swap YT or Attach Local .MP3.`;
+        showStatusBanner(msg);
+        updateEngineBadge(`Restricted (Err ${code})`);
+      } else {
+        showStatusBanner(`Playback paused (YT Error ${code}). Use Swap YT or Attach Local .MP3.`);
+        updateEngineBadge(`Paused (Err ${code})`);
+      }
+    }
+
+    // HTML5 MP3 events
+    mp3Audio.addEventListener('play', () => {
+      if (state.activeEngine !== 'mp3') return;
+      state.isPlaying = true;
+      dismissStatusBanner();
+      updateEngineBadge('Playing • Offline MP3');
+      updateFooterUI();
+      startProgressLoop();
+    });
+
+    mp3Audio.addEventListener('pause', () => {
+      if (state.activeEngine !== 'mp3') return;
+      state.isPlaying = false;
+      updateFooterUI();
+    });
+
+    mp3Audio.addEventListener('ended', () => {
+      if (state.activeEngine !== 'mp3') return;
+      const elapsedSinceStart = Date.now() - state.trackStartTimestamp;
+      if (elapsedSinceStart < 3000) return;
+      if (state.repeat) {
+        mp3Audio.currentTime = 0;
+        mp3Audio.play().catch(() => {});
+      } else {
+        nextTrack(false);
+      }
+    });
+
+    mp3Audio.addEventListener('loadedmetadata', () => {
+      if (state.activeEngine !== 'mp3') return;
+      if (isFinite(mp3Audio.duration) && mp3Audio.duration > 0) {
+        state.duration = mp3Audio.duration;
+        updateFooterUI();
+      }
+    });
+
+    function startProgressLoop() {
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!state.isPlaying) return;
+        if (state.activeEngine === 'mp3') {
+          state.currentTime = mp3Audio.currentTime || 0;
+          if (isFinite(mp3Audio.duration) && mp3Audio.duration > 0) {
+            state.duration = mp3Audio.duration;
+          }
+        } else if (ytPlayerReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+          try {
+            state.currentTime = ytPlayer.getCurrentTime() || 0;
+            const d = ytPlayer.getDuration();
+            if (isFinite(d) && d > 0) state.duration = d;
+          } catch (e) {}
+        }
+        updateProgressUI();
+      }, 500);
+    }
+
+    async function playTrack(trackId, speakDj = false) {
+      const track = getTrackById(trackId);
+      if (!track) return;
+
+      state.currentTrackId = track.id;
+      state.trackStartTimestamp = Date.now();
+      state.currentTime = 0;
+      state.duration = track.duration || 210;
+      state.userIntendedPlaying = true;
+      state.errorTrackId = null;
+      dismissStatusBanner();
+
+      // Stop previous engines cleanly
+      try { mp3Audio.pause(); } catch (e) {}
+      if (ytPlayerReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+        try { ytPlayer.stopVideo(); } catch (e) {}
+      }
+
+      // Check Offline IndexedDB MP3 vault first (always works offline and persists across refreshes)
+      const hasSavedOffline = offlineStore.hasOffline(track.id);
+      let offlineUrl = null;
+      if (hasSavedOffline) {
+        offlineUrl = await offlineStore.getBlobUrl(track.id);
+        if (offlineUrl) track.audioUrl = offlineUrl;
+      } else if (track.audioUrl && !track.audioUrl.startsWith('blob:')) {
+        offlineUrl = track.audioUrl;
+      }
+
+      const overlay = document.getElementById('offline-mp3-overlay');
+      const overlayTitle = document.getElementById('offline-mp3-overlay-title');
+
+      if (offlineUrl && (state.offlineMode || track.source === 'mp3' || hasSavedOffline)) {
+        // Offline MP3 Engine
+        state.activeEngine = 'mp3';
+        if (overlay) overlay.classList.remove('hidden');
+        if (overlayTitle) overlayTitle.textContent = `${track.title} — ${track.artist}`;
+        mp3Audio.src = offlineUrl;
+        mp3Audio.currentTime = 0;
+        applyVolume();
+        try {
+          await mp3Audio.play();
+          state.isPlaying = true;
+          updateEngineBadge('Playing • Offline MP3');
+        } catch (err) {
+          state.isPlaying = false;
+          showStatusBanner('Tap Play in the bottom bar to start offline MP3 playback.');
+        }
+      } else if (state.offlineMode) {
+        // Offline mode requested but no local MP3 attached yet
+        state.activeEngine = 'mp3';
+        state.isPlaying = false;
+        state.userIntendedPlaying = false;
+        if (overlay) overlay.classList.remove('hidden');
+        if (overlayTitle) overlayTitle.textContent = `${track.title} (No offline MP3)`;
+        showStatusBanner(`Offline Mode is ON, and "${track.title}" has no local .MP3 yet. Click Attach Local .MP3.`);
+        updateEngineBadge('Offline • Needs MP3');
+      } else {
+        // Online YouTube IFrame Engine
+        state.activeEngine = 'youtube';
+        if (overlay) overlay.classList.add('hidden');
+        if (ytPlayerReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          try {
+            ytPlayer.loadVideoById(track.youtubeId);
+            ytPlayer.unMute();
+            ytPlayer.playVideo();
+            applyVolume();
+            updateEngineBadge('Loading • YouTube');
+          } catch (e) {
+            pendingYtVideoId = track.youtubeId;
+          }
+        } else {
+          pendingYtVideoId = track.youtubeId;
+          loadYouTubeIframeAPI();
+          updateEngineBadge('Initializing YouTube...');
+        }
+      }
+
+      if (speakDj && state.aiDjEnabled) {
+        speakAiDjLine(track.djIntro || `Now playing ${track.title} by ${track.artist}.`);
+      }
+
+      updateFooterUI();
+      renderRightPanel();
+    }
+
+    function togglePlayPause() {
+      const track = getTrackById(state.currentTrackId);
+      if (!track) return;
+
+      if (state.isPlaying) {
+        state.userIntendedPlaying = false;
+        if (state.activeEngine === 'mp3') {
+          mp3Audio.pause();
+        } else if (ytPlayerReady && ytPlayer) {
+          try { ytPlayer.pauseVideo(); } catch (e) {}
+        }
+        state.isPlaying = false;
+        updateFooterUI();
+      } else {
+        state.userIntendedPlaying = true;
+        if (state.activeEngine === 'mp3') {
+          if (mp3Audio.src) {
+            mp3Audio.play().catch(() => playTrack(track.id, false));
+          } else {
+            playTrack(track.id, false);
+          }
+        } else if (ytPlayerReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.playVideo();
+          } catch (e) {
+            playTrack(track.id, false);
+          }
+        } else {
+          playTrack(track.id, false);
+        }
+      }
+    }
+
+    function nextTrack(manual = true) {
+      const list = state.queue.length ? state.queue : CATALOG.map(t => t.id);
+      if (!list.length) return;
+      if (state.shuffle) {
+        const randIdx = Math.floor(Math.random() * list.length);
+        playTrack(list[randIdx], state.aiDjEnabled && manual);
+        return;
+      }
+      const idx = list.indexOf(state.currentTrackId);
+      const nextIdx = (idx + 1) % list.length;
+      playTrack(list[nextIdx], state.aiDjEnabled);
+    }
+
+    function prevTrack() {
+      const list = state.queue.length ? state.queue : CATALOG.map(t => t.id);
+      if (!list.length) return;
+      const idx = list.indexOf(state.currentTrackId);
+      const prevIdx = (idx - 1 + list.length) % list.length;
+      playTrack(list[prevIdx], state.aiDjEnabled);
+    }
+
+    function seekToSeconds(sec) {
+      state.currentTime = Math.max(0, Math.min(state.duration || 0, sec));
+      if (state.activeEngine === 'mp3') {
+        mp3Audio.currentTime = state.currentTime;
+      } else if (ytPlayerReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        try { ytPlayer.seekTo(state.currentTime, true); } catch (e) {}
+      }
+      updateProgressUI();
+    }
+
+    function handleSeekInput(percent) {
+      const target = (Number(percent) / 100) * (state.duration || 0);
+      seekToSeconds(target);
+    }
+
+    function handleVolumeChange(val) {
+      state.volume = Number(val);
+      state.isMuted = state.volume === 0;
+      applyVolume();
+      updateFooterUI();
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      applyVolume();
+      updateFooterUI();
+    }
+
+    function applyVolume() {
+      const vol = state.isMuted ? 0 : state.volume;
+      mp3Audio.volume = Math.max(0, Math.min(1, vol / 100));
+      if (ytPlayerReady && ytPlayer && typeof ytPlayer.setVolume === 'function') {
+        try {
+          if (state.isMuted) ytPlayer.mute();
+          else ytPlayer.unMute();
+          ytPlayer.setVolume(vol);
+        } catch (e) {}
+      }
+    }
+
+    function toggleShuffle() {
+      state.shuffle = !state.shuffle;
+      updateFooterUI();
+      showToast(state.shuffle ? '🔀 Shuffle ON' : '🔀 Shuffle OFF');
+    }
+
+    function toggleRepeat() {
+      state.repeat = !state.repeat;
+      updateFooterUI();
+      showToast(state.repeat ? '🔁 Repeat Track ON' : '🔁 Repeat Track OFF');
+    }
+
+    function toggleOfflineMode() {
+      state.offlineMode = !state.offlineMode;
+      const topPill = document.getElementById('top-status-pill');
+      const dot = document.getElementById('offline-dot');
+      const label = document.getElementById('offline-toggle-label');
+
+      if (state.offlineMode) {
+        if (topPill) {
+          topPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 transition';
+          topPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Offline MP3</span>';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (label) label.textContent = 'Offline Mode (Local MP3)';
+        showToast('💾 Offline Mode ON — Playing saved IndexedDB MP3 files');
+      } else {
+        if (topPill) {
+          topPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#1DB954]/15 text-[#1DB954] border border-[#1DB954]/30 transition';
+          topPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#1DB954]"></span><span>Online</span>';
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#1DB954]';
+        if (label) label.textContent = 'Online Mode (YT + MP3)';
+        showToast('🌐 Online Mode ON — Streaming YouTube & Offline MP3s');
+      }
+      renderMainView();
+    }
+
+    function toggleVideoMiniWindow() {
+      const panel = document.getElementById('right-panel');
+      if (!panel) return;
+      if (window.innerWidth < 1280) {
+        panel.classList.toggle('hidden');
+        panel.classList.toggle('fixed');
+        panel.classList.toggle('right-2');
+        panel.classList.toggle('bottom-24');
+        panel.classList.toggle('z-40');
+        panel.classList.toggle('max-h-[70vh]');
+        panel.classList.toggle('shadow-2xl');
+        panel.classList.toggle('flex');
+      } else {
+        state.videoVisible = !state.videoVisible;
+        const card = document.getElementById('video-mini-card');
+        if (card) card.classList.toggle('hidden', !state.videoVisible);
+      }
+    }
+
+    /*************************************************************************
+     * 5. AI DJ "X" (WEB SPEECH SYNTHESIS)
+     *************************************************************************/
+    function toggleAiDj() {
+      state.aiDjEnabled = !state.aiDjEnabled;
+      const btn = document.getElementById('ai-dj-btn');
+      if (state.aiDjEnabled) {
+        btn.classList.add('bg-[#1DB954]', 'text-black', 'border-[#1DB954]');
+        btn.classList.remove('bg-[#242424]', 'text-white');
+        const track = getTrackById(state.currentTrackId);
+        const line = track
+          ? `Hey! This is DJ X on Spotify 2026. You're listening to ${track.title} by ${track.artist}, from ${track.album}.`
+          : `Hey! This is DJ X on Spotify 2026. Let's get your music playing.`;
+        speakAiDjLine(line);
+        showToast('🎙️ AI DJ "X" Activated');
+      } else {
+        btn.classList.remove('bg-[#1DB954]', 'text-black', 'border-[#1DB954]');
+        btn.classList.add('bg-[#242424]', 'text-white');
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('AI DJ "X" Paused');
+      }
+      renderRightPanel();
+    }
+
+    function speakAiDjLine(text) {
+      state.aiDjCommentary = text;
+      renderRightPanel();
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.02;
+        utter.pitch = 1.0;
+        utter.onstart = () => {
+          if (state.activeEngine === 'mp3') mp3Audio.volume = Math.max(0.15, (state.volume / 100) * 0.35);
+          if (ytPlayerReady && ytPlayer) try { ytPlayer.setVolume(Math.max(15, state.volume * 0.35)); } catch (e) {}
+        };
+        utter.onend = () => {
+          applyVolume();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 6. IMPORT YOUTUBE, ATTACH LOCAL MP3 & SWAP YT RECOVERY
+     *************************************************************************/
+    function openImportModal() {
+      const sel = document.getElementById('yt-import-playlist');
+      if (sel) {
+        sel.innerHTML = state.playlists.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      }
+      document.getElementById('import-modal').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.add('hidden');
+    }
+
     function submitYouTubeImport() {
       const rawUrl = document.getElementById('yt-import-url').value.trim();
       const videoId = extractYouTubeId(rawUrl);
       if (!videoId) {
-        showToast('⚠️ Invalid YouTube URL or Video ID');
+        showToast('⚠️ Please enter a valid YouTube URL or 11-character Video ID');
         return;
       }
-
       const title = document.getElementById('yt-import-title').value.trim() || `YouTube Track (${videoId})`;
       const artist = document.getElementById('yt-import-artist').value.trim() || 'Imported Artist';
       const album = document.getElementById('yt-import-album').value.trim() || 'YouTube Imports';
-      const targetPlaylistId = document.getElementById('yt-import-playlist').value;
+      const playlistId = document.getElementById('yt-import-playlist').value;
 
       const newTrack = {
         id: `yt-imp-${Date.now()}`,
         source: 'youtube',
         youtubeId: videoId,
         isImported: true,
-        type: 'music',
         title,
         artist,
         album,
-        collectionTag: album,
         genre: 'YouTube Import',
         duration: 215,
         coverImg: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
         coverEmoji: '🎬',
-        gradient: 'from-red-600 via-purple-800 to-neutral-950',
-        djIntro: `Playing your imported YouTube track: ${title} by ${artist}.`
+        gradient: 'from-red-600 via-purple-800 to-black',
+        audioUrl: null,
+        djIntro: `Playing your imported track: ${title} by ${artist}.`
       };
 
       CATALOG.unshift(newTrack);
-      syncImportedTracksToStorage();
+      saveImportedToStorage();
 
-      const pl = state.playlists.find(p => p.id === targetPlaylistId);
+      const pl = state.playlists.find(p => p.id === playlistId);
       if (pl) {
         pl.tracks.unshift(newTrack.id);
-        pl.subtitle = `${pl.tracks.length} tracks`;
       }
 
       document.getElementById('yt-import-url').value = '';
       document.getElementById('yt-import-title').value = '';
       document.getElementById('yt-import-artist').value = '';
-
       closeImportModal();
-      renderSidebarLibrary();
+      renderSidebarPlaylists();
       playTrack(newTrack.id, state.aiDjEnabled);
-      showToast(`🎉 Imported "${newTrack.title}" from YouTube!`);
+      showToast(`🎉 Imported "${newTrack.title}"!`);
     }
 
     function handleMP3Drop(e) {
       e.preventDefault();
       e.currentTarget.classList.remove('border-[#1DB954]');
-      if (e.dataTransfer && e.dataTransfer.files) {
-        handleMP3Files(e.dataTransfer.files);
-      }
+      if (e.dataTransfer && e.dataTransfer.files) handleMP3Files(e.dataTransfer.files);
     }
 
     async function handleMP3Files(fileList) {
-      const files = Array.from(fileList).filter(f => f.type.startsWith('audio/') || f.name.endsWith('.mp3'));
-      if (files.length === 0) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || f.name.toLowerCase().endsWith('.mp3'));
+      if (!files.length) {
         showToast('⚠️ Please choose valid MP3 or audio files');
         return;
       }
 
-      let firstTrackId = null;
+      let firstId = null;
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const trackId = `mp3-${Date.now()}-${i}`;
-        const blobUrl = URL.createObjectURL(file);
         const cleanName = file.name.replace(/\.[^/.]+$/, '');
         const parts = cleanName.split(' - ');
-        const artist = parts.length >= 2 ? parts[0].trim() : 'Offline MP3 File';
+        const artist = parts.length >= 2 ? parts[0].trim() : 'Offline MP3';
         const title = parts.length >= 2 ? parts.slice(1).join(' - ').trim() : cleanName;
 
         await offlineStore.saveFile(trackId, file, { title, artist });
+        const url = await offlineStore.getBlobUrl(trackId);
 
         const newTrack = {
           id: trackId,
           source: 'mp3',
-          audioUrl: blobUrl,
+          youtubeId: 'Vj-JE5IbdCw',
           isImported: true,
-          type: 'music',
           title,
           artist,
           album: 'Offline MP3 Vault',
-          collectionTag: 'Offline MP3 Vault',
           genre: 'Offline MP3',
           duration: 180,
+          coverImg: '',
           coverEmoji: '💿',
           gradient: 'from-emerald-500 via-teal-800 to-black',
-          djIntro: `Playing your offline MP3 file: ${title}.`
+          audioUrl: url,
+          djIntro: `Playing your offline MP3: ${title}.`
         };
 
         CATALOG.unshift(newTrack);
-        if (!firstTrackId) firstTrackId = newTrack.id;
+        if (!firstId) firstId = trackId;
       }
 
-      syncImportedTracksToStorage();
+      saveImportedToStorage();
       closeImportModal();
-      renderSidebarLibrary();
-      if (firstTrackId) {
-        playTrack(firstTrackId, state.aiDjEnabled);
-      }
-      showToast(`💾 Saved ${files.length} MP3 file(s) for offline playback!`);
+      renderSidebarPlaylists();
+      if (firstId) playTrack(firstId, state.aiDjEnabled);
+      showToast(`💾 Saved ${files.length} MP3 file(s) to IndexedDB for offline playback!`);
     }
-// ... existing code ...
-    function buildHomeHTML() {
-      const hr = new Date().getHours();
-      const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-      const daylist = getDaylistProfile(hr);
 
-      let filteredCatalog = CATALOG;
-      if (state.homeFilter === 'offline') {
-        filteredCatalog = CATALOG.filter(t => offlineStore.hasOffline(t.id) || Boolean(t.audioUrl));
+    function openSwapYtModal(trackId) {
+      const track = getTrackById(trackId);
+      if (!track) return;
+      state.swapTargetTrackId = track.id;
+      document.getElementById('swap-yt-track-label').textContent = `Swap YouTube video ID for "${track.title}" by ${track.artist}.`;
+      document.getElementById('swap-yt-input').value = track.youtubeId || '';
+      document.getElementById('swap-yt-modal').classList.remove('hidden');
+    }
+
+    function openSwapYtModalForCurrent() {
+      openSwapYtModal(state.errorTrackId || state.currentTrackId);
+    }
+
+    function closeSwapYtModal() {
+      document.getElementById('swap-yt-modal').classList.add('hidden');
+    }
+
+    function confirmSwapYtId() {
+      const track = getTrackById(state.swapTargetTrackId);
+      if (!track) return;
+      const vid = extractYouTubeId(document.getElementById('swap-yt-input').value);
+      if (!vid) {
+        showToast('⚠️ Invalid YouTube URL or 11-character ID');
+        return;
       }
+      track.youtubeId = vid;
+      track.coverImg = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+      saveYtOverride(track.id, vid);
+      if (track.isImported) saveImportedToStorage();
+      closeSwapYtModal();
+      renderMainView();
+      playTrack(track.id, false);
+      showToast(`✅ Updated YouTube link for "${track.title}"`);
+    }
 
-      if (CATALOG.length === 0) {
+    function triggerAttachMp3(trackId) {
+      state.attachTargetTrackId = trackId;
+      const input = document.getElementById('attach-mp3-input');
+      input.value = '';
+      input.click();
+    }
+
+    function triggerAttachMp3ForCurrent() {
+      triggerAttachMp3(state.errorTrackId || state.currentTrackId);
+    }
+
+    async function handleAttachMp3File(fileList) {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      const track = getTrackById(state.attachTargetTrackId || state.currentTrackId);
+      if (!track) return;
+      await offlineStore.saveFile(track.id, file, { title: track.title, artist: track.artist });
+      track.audioUrl = await offlineStore.getBlobUrl(track.id);
+      renderMainView();
+      playTrack(track.id, false);
+      showToast(`💾 Attached offline MP3 to "${track.title}"!`);
+    }
+
+    /*************************************************************************
+     * 7. NAVIGATION, RENDERING & SPOTIFY 2026 FEATURES
+     *************************************************************************/
+    function navigateTo(view, id = null) {
+      state.currentView = view;
+      if (view === 'playlist' && id) {
+        state.selectedPlaylistId = id;
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === view;
+        btn.classList.toggle('bg-white/10', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-[#b3b3b3]', !active);
+      });
+      renderMainView();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val || '';
+      if (state.currentView !== 'search') {
+        state.currentView = 'search';
+      }
+      renderMainView();
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    }
+
+    function renderSidebarPlaylists() {
+      const desktop = document.getElementById('sidebar-playlists');
+      const mobile = document.getElementById('mobile-playlists');
+      const html = state.playlists.map(pl => {
+        const active = state.currentView === 'playlist' && state.selectedPlaylistId === pl.id;
         return `
-          <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl md:text-3xl font-black tracking-tight">${greeting}</h1>
-            <button onclick="openImportModal()" class="text-xs font-bold text-[#1DB954] hover:underline">+ Import YouTube / Offline MP3</button>
+          <button onclick="navigateTo('playlist', '${pl.id}'); if(window.innerWidth<768) toggleMobileDrawer();" class="w-full flex items-center gap-2.5 p-2 rounded-lg text-left transition ${active ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-[#b3b3b3] hover:text-white'}">
+            <span class="w-9 h-9 rounded-md bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-base flex-shrink-0">${pl.emoji}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-bold truncate ${active ? 'text-[#1DB954]' : 'text-white'}">${pl.name}</span>
+              <span class="block text-[10px] text-[#b3b3b3] truncate">${pl.tracks.length} songs • ${pl.genre}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+      if (desktop) desktop.innerHTML = html;
+      if (mobile) mobile.innerHTML = html;
+    }
+
+    function playPlaylist(playlistId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!pl || !pl.tracks.length) return;
+      state.queue = pl.tracks.slice();
+      playTrack(pl.tracks[0], state.aiDjEnabled);
+    }
+
+    function getDaylistProfile() {
+      const hr = new Date().getHours();
+      if (hr >= 5 && hr < 12) {
+        return {
+          badge: 'MORNING • 5AM–12PM',
+          title: 'Morning Sunshine & P-Pop Daylist',
+          desc: 'Fresh morning hooks from KDrama OSTs, BGYO Local, BTS & Simple Plan.',
+          gradient: 'from-amber-500 via-orange-800 to-black',
+          tracks: ['kd-everytime', 'bgyo-thelight', 'bts-butter', 'ms-maygusto', 'sp-summer', 'apt-main']
+        };
+      }
+      if (hr >= 12 && hr < 18) {
+        return {
+          badge: 'AFTERNOON • 12PM–6PM',
+          title: 'Afternoon Anthem & Pop Daylist',
+          desc: 'High-energy pop from Momoland, BTS, Backstreet Boys, Ricky Martin & Shakira.',
+          gradient: 'from-sky-500 via-indigo-800 to-black',
+          tracks: ['mm-boomboom', 'bts-dynamite', 'bsb-iwantitthatway', 'rm-livin', 'sh-wakawaka', 'nsync-byebyebye']
+        };
+      }
+      return {
+        badge: 'EVENING / NIGHT • 6PM–5AM',
+        title: 'Late-Night Ballads & Rock Daylist',
+        desc: 'Smooth vocals and rock anthems from Jungkook, Westlife, Boyzone & Linkin Park.',
+        gradient: 'from-indigo-700 via-purple-950 to-black',
+        tracks: ['jk-stillwithyou', 'wl-mylove', 'bz-nomatterwhat', 'lp-numb', 'al-imwithyou', 'ms-paano']
+      };
+    }
+
+    function buildTrackRow(track, idx = null) {
+      const isCurrent = state.currentTrackId === track.id;
+      const isOffline = offlineStore.hasOffline(track.id);
+      const isLiked = state.likedIds.has(track.id);
+      return `
+        <div class="group flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 transition ${isCurrent ? 'bg-white/10' : ''}">
+          <div onclick="playTrack('${track.id}', false)" class="w-10 h-10 rounded-lg bg-gradient-to-br ${track.gradient} flex items-center justify-center text-lg flex-shrink-0 overflow-hidden cursor-pointer relative">
+            ${track.coverImg ? `<img src="${track.coverImg}" alt="${track.title}" class="w-full h-full object-cover" onerror="this.remove()" />` : track.coverEmoji}
+            ${isCurrent && state.isPlaying ? `<div class="absolute inset-0 bg-black/50 flex items-end justify-center gap-0.5 p-2"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>` : ''}
           </div>
-          <div class="rounded-2xl bg-gradient-to-br from-[#181818] via-[#121212] to-black border border-white/10 p-8 md:p-12 text-center max-w-2xl mx-auto my-8 shadow-2xl">
-            <div class="w-20 h-20 rounded-full bg-[#1DB954]/15 border border-[#1DB954]/30 flex items-center justify-center text-4xl mx-auto mb-5">🎵</div>
-            <h2 class="text-2xl md:text-3xl font-black text-white mb-2">Your library is empty</h2>
-            <p class="text-sm text-[#b3b3b3] max-w-md mx-auto mb-7">Import any YouTube music link or upload local MP3 files saved offline in IndexedDB.</p>
-            <button onclick="openImportModal()" class="px-6 py-3 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-extrabold text-sm transition shadow-lg">▶ Import YouTube Link / MP3</button>
+          <div onclick="playTrack('${track.id}', false)" class="min-w-0 flex-1 cursor-pointer">
+            <p class="text-xs md:text-sm font-bold truncate ${isCurrent ? 'text-[#1DB954]' : 'text-white'}">${idx !== null ? `<span class="text-[#b3b3b3] mr-1.5 font-normal">${idx + 1}.</span>` : ''}${track.title}</p>
+            <p class="text-[11px] text-[#b3b3b3] truncate">${track.artist} ${isOffline ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-[#1DB954]/20 text-[#1DB954] text-[9px] font-bold">OFFLINE MP3</span>' : ''}</p>
+          </div>
+          <div class="flex items-center gap-1.5 opacity-80 group-hover:opacity-100">
+            <button onclick="openSwapYtModal('${track.id}')" class="hidden sm:inline-block px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold" title="Swap YouTube ID">YT</button>
+            <button onclick="triggerAttachMp3('${track.id}')" class="hidden sm:inline-block px-2 py-1 rounded bg-[#1DB954]/15 hover:bg-[#1DB954]/25 text-[#1DB954] text-[10px] font-bold" title="Attach Local MP3">MP3</button>
+            <button onclick="toggleLikeTrack('${track.id}')" class="text-xs px-1" title="Like">${isLiked ? '💚' : '🤍'}</button>
+            <span class="text-[11px] text-[#b3b3b3] w-9 text-right tabular-nums">${formatTime(track.duration)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainView() {
+      const container = document.getElementById('main-view');
+      if (!container) return;
+
+      if (state.currentView === 'home') {
+        const daylist = getDaylistProfile();
+        const discoverTracks = ['kd-staywithme', 'mm-wrapme', 'gat-dalengdale', 'jk-3d', 'bgyo-patintero', 'lp-castle'].map(getTrackById).filter(Boolean);
+        const radarTracks = ['bts-swim', 'bts-20', 'bgyo-forever', 'apt-main', 'ms-paano', 'lp-emptiness'].map(getTrackById).filter(Boolean);
+        const activeFriend = BLEND_FRIENDS.find(f => f.id === state.selectedBlendFriendId) || BLEND_FRIENDS[0];
+
+        container.innerHTML = `
+          <div class="space-y-6 animate-slide-up">
+            <!-- Hero Cards: Daylist & Blend -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div onclick="navigateTo('daylist')" class="cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${daylist.gradient} border border-white/10 shadow-xl hover:scale-[1.01] transition">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest bg-black/30 px-2.5 py-1 rounded-full">${daylist.badge}</span>
+                <h2 class="text-xl md:text-2xl font-black mt-3">${daylist.title}</h2>
+                <p class="text-xs text-white/80 mt-1 mb-4">${daylist.desc}</p>
+                <button onclick="event.stopPropagation(); state.queue = ${JSON.stringify(daylist.tracks)}; playTrack('${daylist.tracks[0]}', true);" class="px-4 py-2 rounded-full bg-[#1DB954] text-black font-extrabold text-xs shadow">▶ Play Daylist</button>
+              </div>
+
+              <div onclick="navigateTo('blend')" class="cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${activeFriend.color} border border-white/10 shadow-xl hover:scale-[1.01] transition">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest bg-black/30 px-2.5 py-1 rounded-full">Blend Taste Match • ${activeFriend.match}%</span>
+                <h2 class="text-xl md:text-2xl font-black mt-3">You + ${activeFriend.name}</h2>
+                <p class="text-xs text-white/80 mt-1 mb-4">${activeFriend.vibe}</p>
+                <button onclick="event.stopPropagation(); state.queue = ${JSON.stringify(activeFriend.tracks)}; playTrack('${activeFriend.tracks[0]}', true);" class="px-4 py-2 rounded-full bg-white text-black font-extrabold text-xs shadow">▶ Play Blend</button>
+              </div>
+            </div>
+
+            <!-- Discover Weekly & Release Radar -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <section class="bg-[#181818] rounded-2xl p-4 border border-white/5">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="text-base font-extrabold">Discover Weekly</h3>
+                    <p class="text-[11px] text-[#b3b3b3]">Personalized picks across your 24 albums</p>
+                  </div>
+                  <button onclick="state.queue = ${JSON.stringify(discoverTracks.map(t => t.id))}; playTrack('${discoverTracks[0].id}', true);" class="px-3 py-1 rounded-full bg-[#1DB954] text-black text-xs font-extrabold">▶ Play</button>
+                </div>
+                <div class="space-y-1">${discoverTracks.map((t, i) => buildTrackRow(t, i)).join('')}</div>
+              </section>
+
+              <section class="bg-[#181818] rounded-2xl p-4 border border-white/5">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="text-base font-extrabold">Release Radar</h3>
+                    <p class="text-[11px] text-[#b3b3b3]">Featured drops & trending studio anthems</p>
+                  </div>
+                  <button onclick="state.queue = ${JSON.stringify(radarTracks.map(t => t.id))}; playTrack('${radarTracks[0].id}', true);" class="px-3 py-1 rounded-full bg-white text-black text-xs font-extrabold">▶ Play</button>
+                </div>
+                <div class="space-y-1">${radarTracks.map((t, i) => buildTrackRow(t, i)).join('')}</div>
+              </section>
+            </div>
+
+            <!-- All 24 Album Playlists Grid -->
+            <section>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-extrabold tracking-tight">All 24 Album Playlists</h2>
+                <span class="text-xs text-[#b3b3b3]">${CATALOG.length} total tracks</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                ${state.playlists.map(pl => {
+                  const first = getTrackById(pl.tracks[0]);
+                  const thumb = first && first.coverImg ? first.coverImg : '';
+                  return `
+                    <div onclick="navigateTo('playlist', '${pl.id}')" class="bg-[#181818] hover:bg-[#242424] p-3 rounded-xl cursor-pointer transition group border border-white/5">
+                      <div class="aspect-video w-full rounded-lg bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-3xl mb-2.5 overflow-hidden relative shadow">
+                        ${thumb ? `<img src="${thumb}" alt="${pl.name}" class="w-full h-full object-cover" onerror="this.remove()" />` : pl.emoji}
+                        <button onclick="event.stopPropagation(); playPlaylist('${pl.id}')" class="w-9 h-9 rounded-full bg-[#1DB954] text-black font-black flex items-center justify-center shadow-xl absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition">▶</button>
+                      </div>
+                      <p class="text-xs md:text-sm font-bold text-white truncate">${pl.name}</p>
+                      <p class="text-[11px] text-[#b3b3b3] truncate">${pl.tracks.length} tracks • ${pl.genre}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (state.currentView === 'playlist') {
+        const pl = state.playlists.find(p => p.id === state.selectedPlaylistId) || state.playlists[0];
+        const tracks = pl.tracks.map(getTrackById).filter(Boolean);
+        const first = tracks[0];
+        container.innerHTML = `
+          <div class="animate-slide-up">
+            <div class="rounded-2xl p-6 bg-gradient-to-br ${pl.gradient} border border-white/10 mb-5 flex flex-col sm:flex-row items-start sm:items-end gap-5 shadow-xl">
+              <div class="w-28 h-28 md:w-36 md:h-36 rounded-xl bg-black/30 flex items-center justify-center text-5xl overflow-hidden shadow-2xl flex-shrink-0">
+                ${first && first.coverImg ? `<img src="${first.coverImg}" alt="${pl.name}" class="w-full h-full object-cover" onerror="this.remove()" />` : pl.emoji}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/80">Album Playlist • ${pl.genre}</p>
+                <h1 class="text-2xl md:text-4xl font-black tracking-tight mt-1">${pl.name}</h1>
+                <p class="text-xs text-white/80 mt-2">${pl.subtitle}</p>
+                <div class="flex items-center gap-3 mt-4">
+                  <button onclick="playPlaylist('${pl.id}')" class="px-6 py-2.5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-extrabold text-sm shadow-lg transition">▶ Play All (${tracks.length})</button>
+                  <button onclick="state.shuffle=true; playPlaylist('${pl.id}')" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition">🔀 Shuffle</button>
+                </div>
+              </div>
+            </div>
+            <div class="bg-[#181818] rounded-2xl p-3 border border-white/5 space-y-1">
+              ${tracks.map((t, idx) => buildTrackRow(t, idx)).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.currentView === 'search') {
+        const q = state.searchQuery.trim().toLowerCase();
+        const matches = q
+          ? CATALOG.filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.album.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q))
+          : CATALOG.slice(0, 40);
+        container.innerHTML = `
+          <div class="animate-slide-up">
+            <h1 class="text-2xl font-black mb-1">${q ? `Results for "${state.searchQuery}"` : 'Browse All Studio Tracks'}</h1>
+            <p class="text-xs text-[#b3b3b3] mb-4">${matches.length} track(s) found</p>
+            <div class="bg-[#181818] rounded-2xl p-3 border border-white/5 space-y-1">
+              ${matches.length ? matches.map((t, i) => buildTrackRow(t, i)).join('') : '<p class="text-sm text-[#b3b3b3] p-6 text-center">No matching tracks found.</p>'}
+            </div>
+          </div>
+        `;
+      } else if (state.currentView === 'library') {
+        const offlineTracks = CATALOG.filter(t => offlineStore.hasOffline(t.id));
+        const likedTracks = CATALOG.filter(t => state.likedIds.has(t.id));
+        container.innerHTML = `
+          <div class="animate-slide-up space-y-6">
+            <div>
+              <h1 class="text-2xl font-black mb-3">Your Library</h1>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#181818] rounded-2xl p-4 border border-white/5">
+                  <h2 class="text-base font-extrabold mb-2">💚 Liked Songs (${likedTracks.length})</h2>
+                  <div class="space-y-1">${likedTracks.map((t, i) => buildTrackRow(t, i)).join('')}</div>
+                </div>
+                <div class="bg-[#181818] rounded-2xl p-4 border border-white/5">
+                  <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-extrabold">💾 Offline MP3 Vault (${offlineTracks.length})</h2>
+                    <button onclick="openImportModal()" class="text-xs font-bold text-[#1DB954] hover:underline">+ Add MP3</button>
+                  </div>
+                  ${offlineTracks.length ? `<div class="space-y-1">${offlineTracks.map((t, i) => buildTrackRow(t, i)).join('')}</div>` : '<p class="text-xs text-[#b3b3b3] py-6 text-center">No local MP3 files saved in IndexedDB yet.</p>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.currentView === 'daylist') {
+        const daylist = getDaylistProfile();
+        const tracks = daylist.tracks.map(getTrackById).filter(Boolean);
+        container.innerHTML = `
+          <div class="animate-slide-up">
+            <div class="rounded-2xl p-6 bg-gradient-to-br ${daylist.gradient} border border-white/10 mb-5 shadow-xl">
+              <span class="text-xs font-extrabold uppercase tracking-widest">${daylist.badge}</span>
+              <h1 class="text-3xl font-black mt-2">${daylist.title}</h1>
+              <p class="text-sm text-white/80 mt-1 mb-4">${daylist.desc}</p>
+              <button onclick="state.queue = ${JSON.stringify(daylist.tracks)}; playTrack('${daylist.tracks[0]}', true);" class="px-6 py-2.5 rounded-full bg-[#1DB954] text-black font-extrabold text-sm">▶ Play Daylist</button>
+            </div>
+            <div class="bg-[#181818] rounded-2xl p-3 border border-white/5 space-y-1">${tracks.map((t, i) => buildTrackRow(t, i)).join('')}</div>
+          </div>
+        `;
+      } else if (state.currentView === 'blend') {
+        const active = BLEND_FRIENDS.find(f => f.id === state.selectedBlendFriendId) || BLEND_FRIENDS[0];
+        const tracks = active.tracks.map(getTrackById).filter(Boolean);
+        container.innerHTML = `
+          <div class="animate-slide-up space-y-4">
+            <h1 class="text-2xl font-black">Blend Taste Match</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${BLEND_FRIENDS.map(f => `
+                <button onclick="state.selectedBlendFriendId='${f.id}'; renderMainView();" class="p-4 rounded-2xl bg-gradient-to-br ${f.color} border ${f.id===active.id ? 'border-white' : 'border-white/10'} text-left transition">
+                  <div class="text-2xl mb-1">${f.avatar}</div>
+                  <p class="font-extrabold text-sm">${f.name}</p>
+                  <p class="text-[11px] text-white/80">${f.match}% taste match</p>
+                </button>
+              `).join('')}
+            </div>
+            <div class="bg-[#181818] rounded-2xl p-4 border border-white/5 space-y-1">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-base font-extrabold">Shared with ${active.name}</h2>
+                <button onclick="state.queue = ${JSON.stringify(active.tracks)}; playTrack('${active.tracks[0]}', true);" class="px-4 py-1.5 rounded-full bg-[#1DB954] text-black text-xs font-extrabold">▶ Play Blend</button>
+              </div>
+              ${tracks.map((t, i) => buildTrackRow(t, i)).join('')}
+            </div>
           </div>
         `;
       }
+      renderSidebarPlaylists();
+    }
 
-      return `
-        <div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1">
-          ${[
-            { id: 'all', label: `All Studio Playlists (${GENERATED_PLAYLISTS.length})` },
-            { id: 'offline', label: '💾 Offline MP3s' }
-          ].map(f => {
-            const active = state.homeFilter === f.id;
-            return `<button onclick="setHomeFilter('${f.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition flex-shrink-0 ${active ? 'bg-white text-black' : 'bg-[#242424] text-white hover:bg-[#2a2a2a]'}">${f.label}</button>`;
-          }).join('')}
-        </div>
+    function setRightTab(tab) {
+      state.rightTab = tab;
+      document.getElementById('tab-nowplaying').className = `px-2.5 py-1 rounded-md text-xs font-bold transition ${tab === 'nowplaying' ? 'bg-white/15 text-white' : 'text-[#b3b3b3] hover:text-white'}`;
+      document.getElementById('tab-jam').className = `px-2.5 py-1 rounded-md text-xs font-bold transition ${tab === 'jam' ? 'bg-white/15 text-white' : 'text-[#b3b3b3] hover:text-white'}`;
+      renderRightPanel();
+    }
 
-        <section class="mb-7">
-          <div class="flex items-center justify-between mb-3">
-            <h1 class="text-2xl md:text-3xl font-black tracking-tight">${greeting}</h1>
-            <div class="flex items-center gap-3">
-              <button onclick="navigateTo('daylist')" class="text-xs font-bold text-amber-300 hover:underline">🌅 ${daylist.vibeTag}</button>
-              <button onclick="openImportModal()" class="text-xs font-bold text-[#1DB954] hover:underline">+ Import YouTube / Offline MP3</button>
+    function renderRightPanel() {
+      const body = document.getElementById('right-panel-body');
+      if (!body) return;
+      const track = getTrackById(state.currentTrackId);
+
+      if (state.rightTab === 'nowplaying') {
+        body.innerHTML = `
+          <div class="bg-[#181818] rounded-xl p-3 border border-white/5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1DB954] mb-1">Now Playing</p>
+            <p class="text-sm font-extrabold truncate">${track ? track.title : 'No Track'}</p>
+            <p class="text-xs text-[#b3b3b3] truncate">${track ? `${track.artist} • ${track.album}` : ''}</p>
+          </div>
+          <div class="bg-gradient-to-br from-[#1DB954]/15 to-[#181818] rounded-xl p-3 border border-[#1DB954]/20">
+            <div class="flex items-center justify-between mb-1">
+              <p class="text-[11px] font-extrabold text-[#1DB954]">🎙️ AI DJ "X"</p>
+              <button onclick="toggleAiDj()" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20">${state.aiDjEnabled ? 'Active' : 'Enable'}</button>
+            </div>
+            <p class="text-[11px] text-white/85 leading-relaxed">${state.aiDjCommentary}</p>
+          </div>
+          <div class="bg-[#181818] rounded-xl p-3 border border-white/5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#b3b3b3] mb-2">Up Next</p>
+            <div class="space-y-1.5">
+              ${state.queue.slice(0, 6).map(id => {
+                const t = getTrackById(id);
+                if (!t) return '';
+                return `<button onclick="playTrack('${t.id}', false)" class="w-full text-left flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/5 transition">
+                  <span class="text-base">${t.coverEmoji}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-bold truncate ${t.id===state.currentTrackId ? 'text-[#1DB954]' : 'text-white'}">${t.title}</span>
+                    <span class="block text-[10px] text-[#b3b3b3] truncate">${t.artist}</span>
+                  </span>
+                </button>`;
+              }).join('')}
             </div>
           </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-            ${GENERATED_PLAYLISTS.map(pl => {
-              const first = getTrackById(pl.tracks[0]);
-              const thumb = first && first.coverImg ? first.coverImg : '';
-              return `
-                <div onclick="navigateTo('playlist', '${pl.id}')" class="bg-[#181818] hover:bg-[#242424] p-3.5 rounded-xl cursor-pointer transition group border border-white/5">
-                  <div class="aspect-video w-full rounded-lg bg-gradient-to-br ${pl.gradient} flex items-center justify-center text-4xl mb-3 shadow-lg relative overflow-hidden">
-                    ${thumb ? `<img src="${thumb}" alt="${pl.name}" class="w-full h-full object-cover" onerror="this.remove()" />` : pl.emoji}
-                    <button onclick="event.stopPropagation(); playPlaylistCollection('${pl.id}')" class="w-9 h-9 rounded-full bg-[#1DB954] text-black font-bold flex items-center justify-center shadow-xl absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition">▶</button>
-                  </div>
-                  <h3 class="font-bold text-xs md:text-sm text-white truncate">${pl.name}</h3>
-                  <p class="text-[11px] text-[#b3b3b3] truncate">${pl.tracks.length} tracks • ${pl.subtitle}</p>
-                </div>
-              `;
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="bg-[#181818] rounded-xl p-3 border border-white/5">
+            <p class="text-xs font-extrabold mb-2">Live Jam Participants</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.jamParticipants.map(p => `<span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold ${p.color}">${p.emoji} ${p.name}</span>`).join('')}
+            </div>
+          </div>
+          <button onclick="addRandomJamTrack()" class="w-full py-2 rounded-xl bg-[#1DB954]/20 hover:bg-[#1DB954]/30 text-[#1DB954] border border-[#1DB954]/30 text-xs font-extrabold transition">+ Simulate Friend Dropping Track</button>
+          <div class="bg-[#181818] rounded-xl p-3 border border-white/5 space-y-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#b3b3b3]">Shared Queue (${state.queue.length})</p>
+            ${state.queue.slice(0, 12).map(id => {
+              const t = getTrackById(id);
+              if (!t) return '';
+              return `<div onclick="playTrack('${t.id}', false)" class="cursor-pointer flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/5">
+                <span class="text-sm">${t.coverEmoji}</span>
+                <span class="min-w-0 flex-1 text-xs font-bold truncate">${t.title}</span>
+              </div>`;
             }).join('')}
           </div>
-        </section>
+        `;
+      }
+    }
 
-        <section>
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-xl font-extrabold tracking-tight">All Studio Tracks (${filteredCatalog.length})</h2>
-              <p class="text-xs text-[#b3b3b3]">Online YouTube streams & Offline IndexedDB MP3 files</p>
-            </div>
-          </div>
+    function addRandomJamTrack() {
+      const pick = CATALOG[Math.floor(Math.random() * CATALOG.length)];
+      if (!pick) return;
+      state.queue.splice(1, 0, pick.id);
+      renderRightPanel();
+      showToast(`🎧 Jinwoo added "${pick.title}" to the Live Jam queue!`);
+    }
 
-          ${filteredCatalog.length === 0 ? `
-            <div class="p-8 bg-[#181818] rounded-xl text-center">
-              <p class="text-sm font-bold mb-2">No offline MP3 tracks saved yet.</p>
-              <button onclick="openImportModal()" class="px-4 py-2 rounded-full bg-[#1DB954] text-black font-extrabold text-xs">+ Import Local MP3 for Offline</button>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${filteredCatalog.slice(0, 48).map(item => buildTrackRowCard(item)).join('')}
-            </div>
-          `}
-        </section>
+    function toggleLikeTrack(trackId) {
+      if (state.likedIds.has(trackId)) state.likedIds.delete(trackId);
+      else state.likedIds.add(trackId);
+      updateFooterUI();
+      renderMainView();
+    }
+
+    function toggleLikeCurrent() {
+      toggleLikeTrack(state.currentTrackId);
+    }
+
+    function updateFooterUI() {
+      const track = getTrackById(state.currentTrackId);
+      if (!track) return;
+      const cover = document.getElementById('footer-cover');
+      if (cover) {
+        cover.innerHTML = track.coverImg
+          ? `<img src="${track.coverImg}" alt="${track.title}" class="w-full h-full object-cover" onerror="this.remove()" />`
+          : track.coverEmoji;
+      }
+      document.getElementById('footer-title').textContent = track.title;
+      document.getElementById('footer-artist').textContent = track.artist;
+      document.getElementById('footer-source-label').textContent =
+        state.activeEngine === 'mp3' ? 'Offline • Local MP3' : 'Online • YouTube';
+      document.getElementById('footer-like-btn').textContent = state.likedIds.has(track.id) ? '💚' : '🤍';
+      document.getElementById('btn-play-pause').textContent = state.isPlaying ? '⏸' : '▶';
+      document.getElementById('btn-shuffle').className = state.shuffle ? 'text-[#1DB954] text-xs md:text-sm' : 'text-[#b3b3b3] hover:text-white text-xs md:text-sm';
+      document.getElementById('btn-repeat').className = state.repeat ? 'text-[#1DB954] text-xs md:text-sm' : 'text-[#b3b3b3] hover:text-white text-xs md:text-sm';
+      document.getElementById('btn-mute').textContent = state.isMuted || state.volume === 0 ? '🔇' : '🔊';
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const cur = state.currentTime || 0;
+      const dur = state.duration || 1;
+      document.getElementById('time-current').textContent = formatTime(cur);
+      document.getElementById('time-total').textContent = formatTime(dur);
+      const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      document.getElementById('seek-slider').value = pct;
+    }
+
+    function updateEngineBadge(text) {
+      const el = document.getElementById('player-engine-badge');
+      if (el) el.textContent = text;
+    }
+
+    function showStatusBanner(msg) {
+      document.getElementById('playback-status-text').textContent = msg;
+      document.getElementById('playback-status-banner').classList.remove('hidden');
+    }
+
+    function dismissStatusBanner() {
+      document.getElementById('playback-status-banner').classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'px-4 py-2 rounded-full bg-white text-black font-extrabold text-xs shadow-2xl mb-2 animate-slide-up';
+      div.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(div);
+      setTimeout(() => {
+        if (div.parentNode === container) div.remove();
+      }, 2800);
+    }
+
+    /*************************************************************************
+     * 8. SPOTIFY CONNECT & WRAPPED 2026 MODALS
+     *************************************************************************/
+    function openConnectModal() {
+      const list = document.getElementById('connect-devices-list');
+      list.innerHTML = CONNECT_DEVICES.map(d => {
+        const active = d.id === state.activeDeviceId;
+        return `<button onclick="selectConnectDevice('${d.id}')" class="w-full flex items-center gap-3 p-3 rounded-xl border transition text-left ${active ? 'bg-[#1DB954]/15 border-[#1DB954]' : 'bg-[#242424] border-white/5 hover:bg-[#2a2a2a]'}">
+          <span class="text-2xl">${d.icon}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-extrabold ${active ? 'text-[#1DB954]' : 'text-white'}">${d.name}</span>
+            <span class="block text-[10px] text-[#b3b3b3]">${d.type}</span>
+          </span>
+          ${active ? '<span class="text-[10px] font-bold text-[#1DB954]">ACTIVE</span>' : ''}
+        </button>`;
+      }).join('');
+      document.getElementById('connect-modal').classList.remove('hidden');
+    }
+
+    function closeConnectModal() {
+      document.getElementById('connect-modal').classList.add('hidden');
+    }
+
+    function selectConnectDevice(deviceId) {
+      state.activeDeviceId = deviceId;
+      const dev = CONNECT_DEVICES.find(d => d.id === deviceId);
+      closeConnectModal();
+      showToast(`📡 Playback handed off to ${dev ? dev.name : 'Device'}`);
+    }
+
+    const WRAPPED_SLIDES = [
+      { emoji: '🌍', title: '42,890 Minutes Listened', subtitle: 'You explored 24 Album Playlists spanning K-Pop, P-Pop, Boy Bands, Latin Pop & Rock.' },
+      { emoji: '💜', title: 'Top Artist: BTS', subtitle: '36 anthology tracks on repeat alongside Jungkook, Momoland, BGYO Local & Linkin Park.' },
+      { emoji: '🎬', title: 'Top Song: Everytime', subtitle: 'Chen & Punch led your KDrama OST late-night listening sessions.' },
+      { emoji: '🇵🇭', title: 'P-Pop Rising', subtitle: 'BGYO Local & Michael Sager stayed in your daily rotation all year long.' }
+    ];
+
+    function openWrappedModal() {
+      state.wrappedSlide = 0;
+      renderWrappedSlide();
+      document.getElementById('wrapped-modal').classList.remove('hidden');
+    }
+
+    function closeWrappedModal() {
+      document.getElementById('wrapped-modal').classList.add('hidden');
+    }
+
+    function renderWrappedSlide() {
+      const s = WRAPPED_SLIDES[state.wrappedSlide];
+      document.getElementById('wrapped-slide-content').innerHTML = `
+        <div class="text-6xl mb-4">${s.emoji}</div>
+        <h2 class="text-2xl font-black mb-2">${s.title}</h2>
+        <p class="text-sm text-white/80 max-w-xs">${s.subtitle}</p>
       `;
+      document.getElementById('wrapped-dots').innerHTML = WRAPPED_SLIDES.map((_, i) =>
+        `<span class="w-2 h-2 rounded-full ${i === state.wrappedSlide ? 'bg-[#1DB954]' : 'bg-white/25'}"></span>`
+      ).join('');
     }
-// ... existing code ...
-    function playWrappedTopTrack() {
-      closeWrappedModal();
-      playTrack('kd-everytime', true);
+
+    function nextWrappedSlide() {
+      state.wrappedSlide = (state.wrappedSlide + 1) % WRAPPED_SLIDES.length;
+      renderWrappedSlide();
     }
-// ... existing code ...
+
+    function prevWrappedSlide() {
+      state.wrappedSlide = (state.wrappedSlide - 1 + WRAPPED_SLIDES.length) % WRAPPED_SLIDES.length;
+      renderWrappedSlide();
+    }
+
+    /*************************************************************************
+     * 9. BOOTSTRAP APP
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', async () => {
+      await offlineStore.init();
+      renderSidebarPlaylists();
+      renderMainView();
+      renderRightPanel();
+      updateFooterUI();
+      loadYouTubeIframeAPI();
+    });
+  </script>
+</body>
+</html>
